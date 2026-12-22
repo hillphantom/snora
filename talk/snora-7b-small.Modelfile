@@ -1,0 +1,2 @@
+FROM hf.co/unsloth/gemma-4-E4B-it-GGUF:Q3_K_M
+PARAMETER num_ctx 4096

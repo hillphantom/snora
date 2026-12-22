@@ -16,7 +16,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ.get("SNORA_DATA") or os.path.join(HERE, "..", "data")
 # memory slider: (how many facts she keeps, how many go into her instructions at once)
 LEVELS = {"off": (0, 0), "light": (25, 25), "standard": (100, 20), "big": (500, 40), "unlimited": (None, 40)}
-DEFAULT = os.environ.get("SNORA_MEMORY") or ("standard" if os.environ.get("SNORA_MODEL", "").startswith("snora-small") else "big")
+def default(): return os.environ.get("SNORA_MEMORY") or (   # (read each time: on a first start her brain is picked later)
+    "standard" if os.environ.get("SNORA_MODEL", "").startswith(("snora-small", "snora-7b-small")) else "big")
 
 STOP = set("""a an and are as at be been but by can could did do does for from had has have he her him his how i i'm
 if in is it it's its just like me my of on or our really she so that the their them then there they this to too
@@ -41,7 +42,7 @@ def _save(name, data):
 
 def profile(): return _load("profile.json", {})
 def facts(): return _load("memory.json", [])
-def level(): return profile().get("memory") or DEFAULT
+def level(): return profile().get("memory") or default()
 
 
 def set_profile(**kw):

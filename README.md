@@ -24,12 +24,15 @@ Snora needs an **NVIDIA graphics card**. How well she runs depends on its memory
 
 ### 12 GB: please read this
 
-12 GB is pushing it. Her face and voice take most of the card, so on 12 GB she runs on a **very small brain (4B)** to fit. It works, and it's fast, but:
+12 GB is pushing it. Her face and voice take most of the card, so on 12 GB she runs on a 7B-size brain that's **packed smaller to fit**. In my own chat on an RTX 3060 she usually started talking 3 to 5 seconds after I stopped. But:
 
-- she's **not as sharp**: some answers will be a bit off;
-- she **may mix up your memories**, or now and then forget something you told her to remember.
+- there's **very little room to spare**: another program using the graphics card can make her slow or stutter;
+- she **keeps less of the conversation and fewer memories in mind** than on a bigger card;
+- her first answer after a start is slow, and so are answers about a camera picture.
 
-If you can live with her being a little less clever, it works fine. **For the real experience, 16 GB or more is recommended.**
+**For the real experience, 16 GB or more is recommended.**
+
+Already using Snora with the smaller Qwen 4B? She keeps it. To switch, download the Gemma 4 E4B "packed smaller" in Settings > Models.
 
 To give her every bit of room on 12 GB:
 
@@ -37,7 +40,7 @@ To give her every bit of room on 12 GB:
 - **Close other GPU-heavy programs:** games, other AI tools, video editors.
 - Keep her browser tab to one window; the browser uses some graphics memory too.
 
-> **16 GB and 32 GB cards haven't been tested yet, but should work.** I built and tested Snora on a 12 GB card. Bigger cards get a bigger brain automatically. I don't have a 16 GB card to test on: I believe the 9B fits, but to be safe, use the 7B. The 7B and 12B brains have only had their full test on a 24 GB Intel card, not yet on NVIDIA with her face and voice. If you get Snora running (or it doesn't run), on any card, please [send a test report](../../issues/new/choose). It helps a lot.
+> **16 GB and 32 GB cards haven't been tested yet, but should work.** I built and tested Snora on a 12 GB card. Bigger cards get a bigger brain automatically. I don't have a 16 GB card to test on: I believe the 9B fits, but to be safe, use the 7B. The regular 7B and the 12B brains have only had their full test on a 24 GB Intel card, not yet on NVIDIA with her face and voice. If you get Snora running (or it doesn't run), on any card, please [send a test report](../../issues/new/choose). It helps a lot.
 
 ---
 
@@ -47,6 +50,7 @@ To give her every bit of room on 12 GB:
 - **Docker:**
   - **Windows:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) with WSL 2 (the default). This is the setup I tested. Restart your PC after installing it. If Docker won't start, see [Problems](#problems).
   - **Linux:** Docker with the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). It should work but hasn't been tested yet.
+- **32 GB of RAM recommended.** On my 32 GB PC, Snora used about 13 GB. I haven't tested less, and 16 GB is probably not enough.
 - **About 50 GB of free disk space:** the programs, plus her models, which download once.
 - **A microphone.** A webcam is optional; she only uses it when you ask her to look.
 - **Fast internet, for the first start only.** It downloads about 20 to 25 GB, because all her AI models run on your own computer. After that she works offline.
@@ -78,7 +82,7 @@ Snora doesn't use anyone's cloud. Everything that makes her work runs on your ow
 | What | Download |
 |---|---|
 | The programs that run her AI models on your graphics card | about 8 to 9 GB |
-| Her brain (the AI model she thinks with, picked for your card) | about 3 to 8 GB |
+| Her brain (the AI model she thinks with, picked for your card) | about 5 to 8 GB |
 | Her face (the AI models that move her lips) | about 3.7 GB |
 | Her voice (the AI model she speaks with) | about 3 GB |
 | Her ears (the AI model that understands you) | about 0.5 GB |

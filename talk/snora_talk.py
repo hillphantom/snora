@@ -352,7 +352,7 @@ FACE_EVENTS = queue.Queue()
 MIC_Q = None
 STARTED = [0]                                     # sentences her face has started saying (counted as they start)
 DRAWN = [0]                                       # sentences her face has finished drawing
-VOICE_AFTER_FACE = os.environ.get("SNORA_VOICE_AFTER_FACE") == "1"   # make the next voice only once this sentence is fully drawn (slow voice steps froze her mouth)
+VOICE_AFTER_FACE = os.environ.get("SNORA_VOICE_AFTER_FACE", "1") == "1"   # make the next voice only once this sentence is fully drawn (slow voice steps froze her mouth)
 ONE_CARD = os.environ.get("SNORA_GPU_LOCK") == "1"   # everything on one GPU: voice only one sentence ahead
 
 

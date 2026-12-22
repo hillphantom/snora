@@ -10,7 +10,7 @@ VOICE_KEY_FILE = os.environ.get("SNORA_VOICE_KEY_FILE", "")              # only 
 WHISPER = os.environ.get("SNORA_WHISPER") or "small.en"                  # her ears: a folder, or a faster-whisper model name (downloaded once)
 import numbers_aloud, settings
 NAMES = {"snora-small": "Qwen 3.5 4B", "snora-medium": "Qwen 3.5 9B", "snora-medium-uncensored": "Qwen 3.5 9B",
-         "snora-7b": "Gemma 4 E4B", "snora-7b-uncensored": "Gemma 4 E4B", "snora-12b": "Gemma 4 12B",
+         "snora-7b": "Gemma 4 E4B", "snora-7b-small": "Gemma 4 E4B", "snora-7b-uncensored": "Gemma 4 E4B", "snora-12b": "Gemma 4 12B",
          "snora-12b-uncensored": "Gemma 4 12B"}
 _PERSONA = """You are Snora, a private AI that runs entirely on this person's own computer. You're on a video call with them.
 About them you know only what they said in this conversation and what's listed at the end (if anything). Never invent plans, shared memories, routines or facts about them, never pretend you did things together, and never assume what they do (for example, don't assume they stream or make videos). If you don't know something about them, ask. Example: asked "what did we do yesterday?", say you don't know and ask.

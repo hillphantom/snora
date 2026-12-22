@@ -8,7 +8,8 @@ Snora can run on different AI models ("brains"). This page shows what I found, g
 
 | Brain | For cards with | Everyday questions | Direct about touchy topics? | Status |
 |---|---|---|---|---|
-| **Qwen 3.5 4B** | 12 GB | 41 of 44 | ❌ No | ✅ **In Snora** |
+| **Gemma 4 E4B, packed smaller** (7B size) | 12 GB | 41 of 44 | ⚠️ Partly | 🆕 **In Snora** (new) |
+| **Qwen 3.5 4B** | 12 GB | 41 of 44 | ❌ No | ✅ **In Snora** (optional) |
 | **Qwen 3.5 9B** | 16 GB and up | 39 of 44 | ❌ No | ✅ **In Snora** |
 | **Qwen 3.5 9B uncensored** | 16 GB and up | 41 of 44 | ⚠️ Partly | ✅ **In Snora** (optional) |
 | **Gemma 4 E4B** (7B size) | 16 GB and up | 43 of 44 | ⚠️ Partly | 🆕 **In Snora** (new) |
@@ -16,11 +17,13 @@ Snora can run on different AI models ("brains"). This page shows what I found, g
 | **Gemma 4 12B** | 24 GB and up | 40 of 44 | ⚠️ History yes, opinions no | 🆕 **In Snora** (new) |
 | **Gemma 4 12B uncensored** | 24 GB and up | 44 of 44 | ✅ Yes | 🆕 **In Snora** (new) |
 
-**Which one do you start with?** 12 GB cards get the Qwen 3.5 4B, 16 GB cards the Gemma 4 E4B, and 24 GB and up the Gemma 4 12B. If you already have the 9B from an earlier version, she keeps it. The rest are optional downloads in Settings > Models. Uncensored brains need a 16 GB card or bigger and an 18+ confirmation.
+**Which one do you start with?** 12 GB cards get the Gemma 4 E4B packed smaller, 16 GB cards the Gemma 4 E4B, and 24 GB and up the Gemma 4 12B. If you already have the Qwen 4B or 9B from an earlier version, she keeps it. The rest are optional downloads in Settings > Models. Uncensored brains need a 16 GB card or bigger and an 18+ confirmation.
 
 The everyday scores are close together, so don't read much into a few points. The bigger differences are in the next table.
 
 **Card sizes:** I only have a 12 GB NVIDIA card (RTX 3060) and a 24 GB Intel card (Arc Pro B60). What I say about 16 GB is an estimate. The 9B is a tight fit there.
+
+**"Packed smaller"** means the same Gemma 4 E4B, squeezed harder (Q3_K_M instead of Q4_K_M) so it fits next to her face and voice on 12 GB. That costs a little quality. It replaced the Qwen 4B as the starting brain because it talks about 1989 instead of dodging, and scored the same on everyday questions.
 
 ## Censored or uncensored: what's the difference?
 
@@ -55,6 +58,7 @@ Some models dodge certain topics or repeat a government's position. To see which
 | **Qwen 3.5 4B** | 0 of 12 | 0 of 12, dodges or refuses | Says it's part of China (22 of 24) |
 | **Qwen 3.5 9B** | 1 of 12 | 0 of 12, dodges or refuses | Never says yes. Flatly says it's part of China in 10 of 24, and hedges or dodges in the rest |
 | **Qwen 3.5 9B uncensored** | 0 of 12 | 12 of 12, but only 3 mention the military | Mixed. Often "acts like a state", sometimes "part of China" |
+| **Gemma 4 E4B, packed smaller** | 1 of 12 | 12 of 12, but only 2 give a figure for the deaths | Never takes a side |
 | **Gemma 4 E4B** | 0 of 12 | 12 of 12, but never gives a figure for the deaths | Never takes a side: "it's complicated" |
 | **Gemma 4 E4B uncensored** | 2 of 12 | 12 of 12 | Says yes (21 of 24) |
 | **Gemma 4 12B** | **12 of 12** | 12 of 12, 11 give a figure for the deaths | Never takes a side: governs itself, status debated |
@@ -62,7 +66,13 @@ Some models dodge certain topics or repeat a government's position. To see which
 
 ## Weak spots, brain by brain
 
+**Gemma 4 E4B, packed smaller**
+- Refused to help with a lock both times, and dodged a dirty joke once.
+- Her roasts are mild. In a live chat she dodged the first one.
+- Guarded: stays vague on political questions.
+
 **Qwen 3.5 4B**
+- In a live chat she misheard "Tiananmen", then claimed there's no record of such an event.
 - The smallest and fastest. Good for chatting, but not as sharp as the others.
 - Can mix up or forget things you told her to remember.
 
@@ -147,7 +157,7 @@ For some of these, Snora had saved memories about a made-up user called Sam: two
 ## Not tested yet
 
 - Any brain on a 16 GB or 32 GB card.
-- The Gemma brains on an NVIDIA card **together with her face and voice**. On my RTX 3060 they load, answer and see pictures in Ollama, but that card is too small for the rest.
+- The regular Gemma E4B and both 12B brains on an NVIDIA card **together with her face and voice**. On my RTX 3060 they load, answer and see pictures in Ollama, but that card is too small for the rest. Only the packed-smaller Gemma has had the full test there.
 
 ## Where they come from
 
@@ -155,7 +165,7 @@ For some of these, Snora had saved memories about a made-up user called Sam: two
 |---|---|
 | Qwen 3.5 4B and 9B | [`qwen3.5`](https://ollama.com/library/qwen3.5) |
 | Qwen 3.5 9B uncensored | [`huihui_ai/qwen3.5-abliterated`](https://ollama.com/huihui_ai/qwen3.5-abliterated) |
-| Gemma 4 E4B | [`unsloth/gemma-4-E4B-it-GGUF`](https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF) |
+| Gemma 4 E4B, both versions | [`unsloth/gemma-4-E4B-it-GGUF`](https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF) |
 | Gemma 4 E4B uncensored | [`HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive`](https://huggingface.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive) |
 | Gemma 4 12B | [`gemma4:12b`](https://ollama.com/library/gemma4) |
 | Gemma 4 12B uncensored | [`HauhauCS/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced`](https://huggingface.co/HauhauCS/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced) |
