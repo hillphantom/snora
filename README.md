@@ -49,7 +49,7 @@ To give her every bit of room on 12 GB:
   - **Linux:** Docker with the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). It should work but hasn't been tested yet.
 - **About 50 GB of free disk space:** the programs, plus her models, which download once.
 - **A microphone.** A webcam is optional; she only uses it when you ask her to look.
-- **A good internet connection, for the first start only.** After that she works offline.
+- **Fast internet, for the first start only.** It downloads about 20 to 25 GB, because all her AI models run on your own computer. After that she works offline.
 
 ## Install and start
 
@@ -61,7 +61,7 @@ To give her every bit of room on 12 GB:
    ```
    docker compose up -d
    ```
-3. **Wait for the first start.** The first time, Snora builds her programs and downloads everything she needs: her brain (3–7 GB, picked for your card), her face (about 3.7 GB), her voice (about 3 GB) and her ears (about 0.5 GB). **This takes about 10 to 20 minutes, depending on your internet.** You only wait like this once. To watch her progress:
+3. **Wait for the first start, and please be patient: this is a big download** (see [why it's so big](#why-is-the-first-start-so-big)). Leave it running until it's done. **Her page won't open until she's nearly ready**, so an empty page doesn't mean something is wrong. To watch her progress, once the command above has finished:
    ```
    docker compose logs -f face
    ```
@@ -70,6 +70,29 @@ To give her every bit of room on 12 GB:
 5. Say hello.
 
 Later starts take a few minutes while she loads.
+
+### Why is the first start so big?
+
+Snora doesn't use anyone's cloud. Everything that makes her work runs on your own computer, so all of it has to be downloaded once: **about 20 to 25 GB in total.**
+
+| What | Download |
+|---|---|
+| The programs that run her AI models on your graphics card | about 8 to 9 GB |
+| Her brain (the AI model she thinks with, picked for your card) | about 3 to 8 GB |
+| Her face (the AI models that move her lips) | about 3.7 GB |
+| Her voice (the AI model she speaks with) | about 3 GB |
+| Her ears (the AI model that understands you) | about 0.5 GB |
+
+**Fast internet helps a lot.** Rough times for the download alone; setting everything up comes on top:
+
+| Your internet | Download time |
+|---|---|
+| 500 Mbps | about 5 to 10 minutes |
+| 100 Mbps | about 30 minutes |
+| 50 Mbps | about an hour |
+| 25 Mbps | about 2 hours |
+
+You only do this once. After that, nothing big is downloaded again unless you add another brain or update her, and she works offline.
 
 > **Be patient with her first answer.** Each time Snora starts, her first reply or two are slower while she warms up. The same goes for the first answer after you switch her brain or change her conversation window in Settings, because she reloads her brain then. Once she's warmed up, she answers much faster.
 
@@ -121,7 +144,7 @@ Snora is a work in progress. Coming up:
   - **WSL is missing or out of date** (Docker says so). Open PowerShell **as administrator**, run `wsl --install` (or `wsl --update` if it's already there), then restart your PC.
 - **She's slow or stutters on 12 GB:** turn off the NVIDIA overlay and close other GPU programs (see above).
 - **She doesn't hear you:** check the mic in Settings > Camera and mic, and that the MIC button isn't muted.
-- **The page won't open:** she's probably still starting. Check `docker compose logs -f face`.
+- **The page won't open:** she's probably still installing or starting. The first time, that can take a while. Check `docker compose logs -f face`.
 - **Anything else:** [open an issue](../../issues/new/choose). Please say which graphics card you have.
 
 **Got it working?** Please tell me too, with a [test report](../../issues/new/choose): which card, and whether the download and the Docker containers ran. Reports of it working are just as useful as problems.
