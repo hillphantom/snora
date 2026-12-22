@@ -43,7 +43,7 @@ To give her every bit of room on 12 GB:
 
 - An **NVIDIA graphics card** with **12 GB or more** (see above) and an up-to-date NVIDIA driver.
 - **Docker:**
-  - **Windows:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) with WSL 2 (the default). This is the setup I tested.
+  - **Windows:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) with WSL 2 (the default). This is the setup I tested. Restart your PC after installing it. If Docker won't start, see [Problems](#problems).
   - **Linux:** Docker with the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). It should work but hasn't been tested yet.
 - **About 50 GB of free disk space:** the programs, plus her models, which download once.
 - **A microphone.** A webcam is optional; she only uses it when you ask her to look.
@@ -116,6 +116,9 @@ Snora is a work in progress. Coming up:
 
 ## Problems?
 
+- **Docker Desktop won't start (Windows):**
+  - **Virtualization is off.** Docker needs it switched on in your PC's BIOS/UEFI settings (called *Intel VT-x* / *Intel Virtualization Technology*, or *AMD-V* / *SVM Mode*). It's on by default on most PCs. Check in Task Manager > Performance > CPU: it should say *Virtualization: Enabled*. If not, turn it on in the BIOS (your motherboard's manual says where).
+  - **WSL is missing or out of date** (Docker says so). Open PowerShell **as administrator**, run `wsl --install` (or `wsl --update` if it's already there), then restart your PC.
 - **She's slow or stutters on 12 GB:** turn off the NVIDIA overlay and close other GPU programs (see above).
 - **She doesn't hear you:** check the mic in Settings > Camera and mic, and that the MIC button isn't muted.
 - **The page won't open:** she's probably still starting. Check `docker compose logs -f face`.
