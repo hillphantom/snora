@@ -20,6 +20,8 @@ Snora needs an **NVIDIA graphics card**. How well she runs depends on its memory
 | **16 GB and up** (recommended) | A smarter brain (9B) that follows the conversation and your memories much better. |
 | **24 GB and up** | Bigger and smarter brains are coming later. |
 
+**Which brain is good at what, and where is it weak?** See [what I found testing them](MODELS.md).
+
 ### 12 GB: please read this
 
 12 GB is pushing it. Her face and voice take most of the card, so on 12 GB she runs on a **very small brain (4B)** to fit. It works, and it's fast, but:
