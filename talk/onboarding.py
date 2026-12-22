@@ -79,7 +79,7 @@ def handle(heard):
         set_step("done")
         tips = ("then tell them in two short sentences that they can change anything by telling you or in Settings, "
                 "and to say 'take a look' whenever they want you to see something. Setup is finished.")
-        if NO.search(heard) or len(heard.split()) < 3:
+        if NO.search(heard) or len(heard.split()) < 3 or memory.says_nothing(heard):
             return "[Setup: they have nothing to add, so nothing was saved. Say that's fine in a few words, " + tips + "]"
         text = memory._clean(re.sub(r"^\W*(?:yes|yeah|sure|well|um|so)[,.]?\s+", "", heard, flags=re.I))
         r = memory.remember(text)

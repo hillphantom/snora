@@ -30,6 +30,29 @@ for q in ["Do you see what I mean?", "Show me how this works", "What color is th
     check(q, parts.cant_see(q, True), None)
 check("told her", parts.cant_see("What color are my eyes?", False, "My eyes are green"), None)
 
+for q in ["Take a look.", "Take a look, what am I holding?", "What am I wearing right now?", "Look at this!", "Look at me", "What do you see?", "How do I look?", "Have another look",
+          "Can you open my webcam and take a look at what you're seeing and describe it?", "Hey Snora, can you open my webcam and tell me what you see?",
+          "Sorry, look again. What do you see in the background, like in this room?", "Turn on the camera", "Can you see my new mug?", "Describe my room"]:
+    check("camera: " + q, parts.wants_look(q), True)
+for q in ["Look at logs. She got something wrong. Can you tell me why?", "Show me how a rainbow works", "Describe a rainbow",
+          "Look, this is what I think.", "Do you see what I mean?", "Don't look at me", "Don't turn on the camera", "Turn the camera off", "She used my camera without asking",
+          "It seems like she looked at my camera without my permission.", "Take a look at the logs", "Can you look at this code?", "I'm wearing a red hat",
+          "Look it up", "Check this out, I got a job", "Let's take a look at Norway", "What does a heron look like?"]:
+    check("camera: " + q, parts.wants_look(q), False)
+
+import memory
+for t in ["Oh no, not right now", "I don't want to", "maybe another time", "I'd rather not say", "no that's all", "let's skip that", "I'm good thanks", "can we do this later", "nothing really", "ask me later okay"]:
+    check("not a fact: " + t, memory.says_nothing(t), True)
+for t in ["I have two cats", "three Australian Shepherds named Colt, West, and Blue", "I hate mushrooms", "my birthday is May 3rd", "I'm a nurse", "I live in Ohio", "I don't eat meat", "no sugar in my coffee", "I never drink"]:
+    check("a fact: " + t, memory.says_nothing(t), False)
+real = memory.facts; memory.facts = lambda: [{"text": "I have two cats named Miso and Tofu"}]
+for q, want in [("Okay, tell me do you think pizza is healthy?", ""), ("Can you tell me about the Eiffel Tower?", ""), ("why do you think i said that", ""),
+                ("What are my cats called?", "answer from it"), ("Hey, do you remember my cats' names?", "answer from it"), ("What's my pet's name?", "you don't know: say so"), ("Can you help me fix my bike?", "")]:
+    n = memory.handle(q); check("note for: " + q, bool(n) if not want else want in n, bool(want))
+memory.facts = lambda: [{"text": "Oh no, not right now", "date": "2026-12-22"}]
+check("old junk ignored in notes", memory.handle("What's my favorite food?"), ""); check("old junk ignored in her instructions", "not right now" in memory.block("hi"), False)
+memory.facts = real
+
 seen = "You're wearing a dark navy blue top with a crew neck, and your hair is pulled back nicely"
 check("hair, colour not said", bool(parts.cant_see("What color is my hair?", False, seen)), True)
 check("top, colour said", parts.cant_see("What color is my top?", False, seen), None)

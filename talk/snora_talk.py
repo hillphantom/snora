@@ -211,7 +211,6 @@ def snap_async():
     return ThreadPoolExecutor(1).submit(snapshot)
 
 
-LOOK = re.compile(r"\b(look|show)\b[^.?!]*\b(camera|webcam|screen|desktop|room|me|this|that|these|it|here|now|wearing|holding)\b|\b(describe|look at|take a look|have a look|check (this|that|me|it) out|what (do |can )?you('re| are)? see(ing)?|(can|could|do) you see|turn (on )?(your |the )?camera( on)?|(am i|i'm|i am) (wearing|holding)|how do i look)\b", re.I)
 YES = re.compile(r"^\W*(yes|yeah|yep|yup|sure|ok(ay)?|go ahead|do it|please|turn it on|go for it|look)\b", re.I)
 OFFER = re.compile(r"camera|look", re.I)
 
@@ -231,7 +230,7 @@ def recall(hist):
 
 def reply(heard, history, t_done, pic_job=None):
     """Think, speak each sentence as soon as it is ready. Returns the answer and the seconds until she started talking."""
-    if not LOOK.search(heard):                         # picture only when asked to look ("look at this", "what do you see")
+    if not parts.wants_look(heard):                         # picture only when asked to look ("look at this", "what do you see")
         pic = None                                      # (a picture costs ~2 s and makes her comment on his looks)
         if pic_job and not a.image:                     # throw the unused snapshot away once it's taken
             pic_job.add_done_callback(lambda j: j.result() and os.path.exists(j.result()) and os.unlink(j.result()))
@@ -247,7 +246,7 @@ def reply(heard, history, t_done, pic_job=None):
     blind = None                                       # a question she needs eyes for, but no picture: a fixed answer, so no brain makes up clothes
     if not pic and (not note or note.startswith("[Memory: what you know about them")):   # (that note comes with any "what's my ...?")
         told = [m["content"] for m in history[-12:] if m["role"] == "user"] + [m["content"] for m in history[-4:] if m.get("saw")]   # what they said, and what she just saw
-        blind = parts.cant_see(heard, bool(LOOK.search(heard)), " ".join([known, note, *told]))
+        blind = parts.cant_see(heard, parts.wants_look(heard), " ".join([known, note, *told]))
     lines, sound, t = [], queue.Queue(), {}
     CUT.clear(); done_talking, got = threading.Event(), [None]
     base = STARTED[0]

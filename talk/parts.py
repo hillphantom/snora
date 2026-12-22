@@ -96,6 +96,22 @@ SEE = re.compile(r"\bwhat(?:'s| is| am| are|)? (?:i'm |i am |am i |i )?(?:wearin
                  % ((_LOOKS,) * 4), re.I)
 
 
+# The camera goes on only for these: clear requests to look at them. (The old rule took "look at logs", "show me how..." and
+# "describe a rainbow" as requests too, and she took a picture nobody asked for.)
+LOOK = re.compile(r"\b(?:open|use|turn on|switch on|look|check|see|take)\b[^.?!]*\b(?:camera|webcam)\b|\bturn (?:my |your |the )?(?:camera|webcam) on\b"
+                  r"|\b(?:take|have) (?:a|another) (?:quick |good )?look\b(?!\s+(?:at|in|into|through|for|around)\b)"
+                  r"|\blook(?:ing)? (?:at|around) (?:me|this|that|these|my|the room|what (?:i|you))\b"
+                  r"|\bwhat (?:do|can) you see\b|\bwhat you(?:'re| are)? see(?:ing)?\b|\b(?:can|do) you see (?:me|this|that|these|my|anything|what i'm (?:wearing|holding))\b"
+                  r"|\b(?:am i|what i'm|what i am) (?:wearing|holding)\b|\bhow do i look\b|\bdescribe (?:me|my|this|the room|what i)\b", re.I)
+_NOT_CAMERA = re.compile(r"\b(?:logs?|code|files?|folders?|settings?|github|websites?|web ?pages?|repo|e-?mails?|messages?|documents?|plans?|lists?|models?|permission)\b", re.I)
+_NO_LOOK = re.compile(r"\b(?:don't|do not|didn't|did not|never|stop|quit|without|shouldn't|no need to)\b[^.?!]*\b(?:look\w*|see\w*|camera|webcam|pictures?)\b|\bturn (?:my |your |the )?(?:camera|webcam)? ?off\b", re.I)
+
+
+def wants_look(heard):
+    """Did they clearly ask her to look through the camera? When in doubt: no, the camera stays off."""
+    return any(LOOK.search(s) and not _NOT_CAMERA.search(s) and not _NO_LOOK.search(s) for s in re.split(r"(?<=[.?!])\s+", heard))
+
+
 def cant_see(heard, tried, known=""):
     """No camera picture came with what they said: her fixed answer if it needs one, else None (then the brain answers).
     tried: the camera was asked for a picture and gave none. known: what they told her (saved facts, this conversation),

@@ -49,7 +49,7 @@ def set_profile(**kw):
 
 
 def _words(s):
-    return {w.rstrip("s") if len(w) > 4 else w for w in re.findall(r"[a-z0-9']+", s.lower()) if w not in STOP and len(w) > 2}
+    return {w.rstrip("s") if len(w) > 4 else w for w in (x.strip("'") for x in re.findall(r"[a-z0-9']+", s.lower())) if w not in STOP and len(w) > 2}
 
 
 def _clean(s):
@@ -57,9 +57,22 @@ def _clean(s):
     return s.strip(" .!?,").strip()
 
 
+# words that say nothing about a person: a "fact" made only of these is a no, a "later" or a filler, and is never saved
+# ("Oh no, not right now" got saved once, and she then claimed they didn't want to talk about things)
+EMPTY = STOP | set("""no nope nah not now right later maybe another time today tonight moment second sec minute thanks thank ok okay fine good great
+all nothing none anything something really actually think guess know idea skip pass stop wait hold rather prefer don't dont want wanna need say tell talk
+let let's lets go move next continue ready yes yep yup sure well hmm hm ah uh um er please sorry never mind nevermind bye hey hi hello snora i'll i'd that's thats
+can't won't didn't isn't there's here some more else other thing things yet still already much enough done cool alright whatever ask question get back""".split())
+
+
+def says_nothing(text):
+    return not [w for w in re.findall(r"[a-z0-9']+", text.lower().replace("\u2019", "'")) if w not in EMPTY]
+
+
 def remember(text, by="you"):
     keep = LEVELS[level()][0]
     if keep == 0: return "off"
+    if says_nothing(text): return "empty"
     fs = facts()
     for f in fs:                                       # said it before: freshen it up instead of saving it twice
         if f["text"].lower() == text.lower():
@@ -114,6 +127,7 @@ FORGET_LAST = re.compile(LEAD + r"forget (?:that|it|what i just said|the last th
 FORGET = re.compile(LEAD + r"forget (?:that |about |the )?(.{3,})", re.I)
 NAME = re.compile(r"(?:^|[.!?,]\s*|\b(?:just|please|you can|you should)\s+)call me\s+([A-Za-z][\w'-]*)|\bmy name(?:'s| is)\s+([A-Za-z][\w'-]*)", re.I)
 ASK_NAME = re.compile(r"\b(?:what(?:'s| is) my name|do you (?:know|remember) my name|who am i)\b", re.I)
+ASK_SELF = re.compile(r"\b(?:what(?:'s| is| are| was| were)|who(?:'s| is| are)|where(?:'s| is| do| did)|when(?:'s| is| do| did)|which|how many|how old|do you (?:know|remember))\b[^.?!]*\b(?:my|mine|do i|did i|have i|am i)\b", re.I)
 ASK_ME = re.compile(r"\b(?:my|me|i)\b.*\?|^\W*(?:do|did|what|who|which|how many|remember)\b.*\b(?:my|me|i)\b", re.I)
 RECALL = re.compile(r"what (?:do|did) you (?:remember|know) about me|what have you (?:saved|remembered)|what(?:'s| is) in your memory|what do you remember", re.I)
 YES = re.compile(r"^\W*(?:yes|yeah|yep|yup|sure|do it|go ahead|confirm(?:ed)?|i'm sure|i am sure)\b", re.I)
@@ -159,8 +173,11 @@ def handle(heard):
         notes.append(f"[Memory: their name is {n}. Just say it, naturally.]" if n else "[Memory: you don't know their name yet. Ask what to call them.]")
     if not off and not notes and ASK_ME.search(heard) and not RECALL.search(heard):   # "do you remember my dogs' names?"
         want = _words(heard) - {"remember", "know", "name", "names"}
-        fs = facts()
-        hits = [f["text"] for f in fs if want & _words(f["text"])] or ([f["text"] for f in fs] if len(fs) <= 5 else [])
+        fs = [f for f in facts() if not says_nothing(f["text"])]
+        hits = [f["text"] for f in fs if want & _words(f["text"])] or []
+        if not hits and fs and len(fs) <= 5 and ASK_SELF.search(heard):      # asks about themselves in other words ("my dogs' names?"): show them all, but don't push them
+            notes.append("[Memory: what you know about them: " + "; ".join(f'"{f["text"]}"' for f in fs)
+                         + ". If none of these answers it, you don't know: say so, and don't bring these up.]")
         if hits: notes.append("[Memory: what you know about them: " + "; ".join(f'"{h}"' for h in hits[:5])
                               + ". If it answers their question, answer from it, naturally.]")
     if RECALL.search(heard):
@@ -189,7 +206,7 @@ def block(heard):
         pick = [fs[i] for i in sorted(chosen)]
         for i in chosen: fs[i]["uses"] = fs[i].get("uses", 0) + 1
         _save("memory.json", fs)
-    lines = [f"{f['text']} ({f['date']})" for f in pick]
+    lines = [f"{f['text']} ({f['date']})" for f in pick if not says_nothing(f["text"])]   # (a "no" saved by an older version is ignored)
     if not p.get("name") and not lines: return ""
     who = f"You're talking with {p['name']} (that's their name; you know it, so call them {p['name']}). " if p.get("name") else ""
     return ("\n\n" + who + ("What you know about them, in their own words ('I' there means them; true; use it only when it fits, don't recite it):\n"
