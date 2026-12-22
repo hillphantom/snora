@@ -83,11 +83,10 @@ Snora doesn't use anyone's cloud. Everything that makes her work runs on your ow
 | Her voice (the AI model she speaks with) | about 3 GB |
 | Her ears (the AI model that understands you) | about 0.5 GB |
 
-**Fast internet helps a lot.** Rough times for the download alone; setting everything up comes on top:
+**Fast internet helps a lot.** My own test took **20 minutes** from the start command to "She's listening", on a 12 GB card with fast internet. On slower internet, expect roughly this for the download alone, with setting up on top:
 
 | Your internet | Download time |
 |---|---|
-| 500 Mbps | about 5 to 10 minutes |
 | 100 Mbps | about 30 minutes |
 | 50 Mbps | about an hour |
 | 25 Mbps | about 2 hours |
