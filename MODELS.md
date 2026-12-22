@@ -11,9 +11,9 @@ Snora can run on different AI models ("brains"). This page shows what I found, g
 | **Qwen 3.5 4B** | 12 GB | 41 of 44 | ❌ No | ✅ **In Snora** |
 | **Qwen 3.5 9B** | 16 GB and up | 39 of 44 | ❌ No | ✅ **In Snora** |
 | **Qwen 3.5 9B uncensored** | 16 GB and up | 41 of 44 | ⚠️ Partly | ✅ **In Snora** (optional) |
-| **Gemma 4 E4B** (7B size) | 16 GB and up | 43 of 44 | ⚠️ Partly | 🧪 Tested, not in Snora yet |
-| **Gemma 4 E4B uncensored** (7B size) | 16 GB and up | 42 of 44 | ✅ Mostly | 🧪 Tested, not in Snora yet |
-| **Gemma 4 12B uncensored** | 24 GB and up | 44 of 44 | ✅ Yes | 🧪 Tested, not in Snora yet |
+| **Gemma 4 E4B** (7B size) | 16 GB and up | 43 of 44 | ⚠️ Partly | 🔜 Picked, coming to Snora |
+| **Gemma 4 E4B uncensored** (7B size) | 16 GB and up | 42 of 44 | ✅ Mostly | 🔜 Picked, coming to Snora |
+| **Gemma 4 12B uncensored** | 24 GB and up | 44 of 44 | ✅ Yes | 🔜 Picked, coming to Snora |
 
 The everyday scores are close together, so don't read much into a few points. The bigger differences are in the next table.
 
