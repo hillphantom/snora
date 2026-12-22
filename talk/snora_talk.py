@@ -15,7 +15,7 @@
 Conversation text stays in memory and is gone when you close her."""
 import argparse, io, json, os, queue, re, subprocess, sys, tempfile, threading, time
 import numpy as np
-import memory, parts, onboarding
+import memory, parts, onboarding, settings
 
 ap = argparse.ArgumentParser(); ap.add_argument("--mic", action="store_true"); ap.add_argument("--cam"); ap.add_argument("--nocam", action="store_true"); ap.add_argument("--wav")
 ap.add_argument("--image"); ap.add_argument("--mute", action="store_true"); ap.add_argument("--face", action="store_true"); ap.add_argument("--steps", type=int, default=16)   # her voice: 16 steps (speed first; 24 says words like "Docker" more cleanly, ~0.4 s slower a sentence)
@@ -108,14 +108,17 @@ BARGE_RUNS = [0]                               # how often the "hold on" listene
 
 
 def save_heard(pcm):
-    """Keep the last 20 things heard (out\\heard\\, only on this PC) to check what the mic sends. Prints its level."""
+    """Prints the mic's level, and keeps the last 10 things heard (out\\heard\\, only on this PC) for troubleshooting,
+    unless that's switched off (Settings > Camera and mic)."""
     import wave
+    level = f"heard {len(pcm) / SR:.1f}s, level peak {np.max(np.abs(pcm)):.2f} rms {np.sqrt(np.mean(pcm ** 2)):.3f}"
+    if not settings.load()["recordings"]: print(f"  [{level}]", flush=True); return
     d = os.path.join(parts.HERE, "out", "heard"); os.makedirs(d, exist_ok=True)
     f = os.path.join(d, time.strftime("%H%M%S") + ".wav")
     with wave.open(f, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(pcm, -1, 1) * 32767).astype(np.int16).tobytes())
-    for old in sorted(os.listdir(d))[:-20]: os.unlink(os.path.join(d, old))
-    print(f"  [heard {len(pcm) / SR:.1f}s, level peak {np.max(np.abs(pcm)):.2f} rms {np.sqrt(np.mean(pcm ** 2)):.3f}, saved {os.path.basename(f)}]", flush=True)
+    for old in sorted((os.path.join(d, x) for x in os.listdir(d)), key=os.path.getmtime)[:-10]: os.unlink(old)   # (by age: the names start over at midnight)
+    print(f"  [{level}, saved {os.path.basename(f)}]", flush=True)
 
 
 def toggle_mute():
@@ -179,7 +182,9 @@ def snapshot():
     if a.nocam or a.wav: return None
     if a.web:                                      # the web page takes the picture (camera on just for that)
         if not FACE: return None
-        while not SNAPS.empty(): SNAPS.get_nowait()
+        while not SNAPS.empty():                   # one that came too late last time: throw it away
+            old = SNAPS.get_nowait()
+            if old and os.path.exists(old): os.unlink(old)
         FACE.sendall(b"snap\n")
         try: f = SNAPS.get(timeout=20)
         except queue.Empty: f = ""
@@ -236,8 +241,13 @@ def reply(heard, history, t_done, pic_job=None):
     if note: print("  " + note, flush=True)
     said_ = heard + (" " + note if note else "")
     user = {"role": "user", "content": [{"type": "text", "text": said_}, parts.picture(pic)] if pic else said_}
-    system = parts.persona() + memory.block(heard)     # attitude, answer length and brain from settings
+    known = memory.block(heard)
+    system = parts.persona() + known                   # attitude, answer length and brain from settings
     if pic and not a.image: os.unlink(pic)
+    blind = None                                       # a question she needs eyes for, but no picture: a fixed answer, so no brain makes up clothes
+    if not pic and (not note or note.startswith("[Memory: what you know about them")):   # (that note comes with any "what's my ...?")
+        told = [m["content"] for m in history[-12:] if m["role"] == "user"] + [m["content"] for m in history[-4:] if m.get("saw")]   # what they said, and what she just saw
+        blind = parts.cant_see(heard, bool(LOOK.search(heard)), " ".join([known, note, *told]))
     lines, sound, t = [], queue.Queue(), {}
     CUT.clear(); done_talking, got = threading.Event(), [None]
     base = STARTED[0]
@@ -246,12 +256,13 @@ def reply(heard, history, t_done, pic_job=None):
         wait_till = time.time() + 15                   # (never forever, in case a sentence failed to render)
         while ONE_CARD and FACE and len(lines) > 1 and STARTED[0] - base < len(lines) - (1 if len(lines) == 2 else 2) and not CUT.is_set() and time.time() < wait_till:
             time.sleep(0.02)                           # one card: piece 2 waits till she starts piece 1 (its face goes first), later ones stay 2 ahead
-        d = say_retry(s)
+        tv = time.time(); d = say_retry(s)
+        print(f"  [voice {len(lines)}: {tv - t_done:.1f}s -> {time.time() - t_done:.1f}s]", flush=True)
         if not CUT.is_set(): sound.put(d)
     def work():
         pend = None
         try:
-            for s in parts.think([{"role": "system", "content": system}, *recall(history[-12:]), user], BK):
+            for s in ([blind] if blind else parts.think([{"role": "system", "content": system}, *recall(history[-12:]), user], BK)):
                 if CUT.is_set(): break
                 if ONE_CARD and FACE and not lines and pend is None and len(s.split()) < 12:
                     pend = s; continue                 # one card: her short opener alone ends before the next is ready, so say it with the next

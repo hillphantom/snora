@@ -174,6 +174,11 @@
         <select id="camSel" style="width:100%"></select>
         <div class="hint">The camera stays off. It turns on for one picture only when you ask her to look ("take a look", "what do you see"), then off again.</div>
       </div>
+      <div class="row">
+        <div class="top"><span class="l">Voice recordings</span></div>
+        <div class="switch"><input type="checkbox" id="rec"><label for="rec">Keep the last 10 things she heard</label></div>
+        <div class="hint">For troubleshooting: if she mishears you, you can listen to what the mic picked up. They're sound files in Snora's folder (talk/out/heard), only on this computer, and she doesn't use them for her memory. Turning this off stops new ones; it doesn't delete the ones already there.</div>
+      </div>
     </section>
 
     <section id="privacy">
@@ -265,6 +270,7 @@ function render() {
   if (D.reloading) $("snoraSub").textContent += " · " + D.reloading;
 
   const ai = ATT.indexOf(s.attitude); $("att").value = ai; $("attV").textContent = ATTN[ai]; $("attQ").textContent = ATTQ[ai]; attHint(ai);
+  $("rec").checked = s.recordings; $("rec").onchange = e => set({ recordings: e.target.checked });
   document.querySelectorAll("#len button").forEach(b => b.classList.toggle("on", b.dataset.v === s.length)); $("lenH").textContent = LENH[s.length];
 
   const fq = s.face || D.face_auto;

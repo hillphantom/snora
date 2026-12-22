@@ -73,7 +73,40 @@ def speakable(s):
     s = re.sub(r"\b[Zz]{2,}\w*[.!…]*\s*", "", s)                                   # no "Zzz..."
     s = re.sub(r"[(\[][^)\]]*(cut (me )?off|interrupt|talked over)[^)\]]*[)\]]", "", s, flags=re.I)   # never read notes aloud
     s = re.sub(r"\([^)]*\)|\[[^\]]*\]", "", s)                                     # no asides like "(P.S. ...)" out loud
-    return re.sub(r"[*_#`]", "", s).replace(" ,", ",").strip()
+    s = re.sub(r"[*_#`]", "", s).replace(" ,", ",").strip()
+    return s if re.search(r"\w", s) else ""                                       # a lone "." isn't a sentence
+
+
+# "Hmm...", "Oh,", "Okay," at the very start of an answer (small brains keep doing it though her instructions forbid it).
+# Only when set off by punctuation, so "Oh no", "So far" and "Mm-hmm" stay.
+FILLER = re.compile(r"^(?:[\s,;:\u2026\u2014]+|\.{2,}|\.(?=\s|$)|(?:h+m+(?:ph)?|m{2,}(?:ph)?)\s*\?+|(?:h+m+(?:ph)?|m{2,}(?:ph)?|o+h+|a+h+|u+h+|u+m+|okay|ok|well|so)\s*(?:[,.!;:\u2026\u2014]+|$))+\s*", re.I)
+
+
+def no_filler(s):
+    """Drop filler from the start of an answer ("" if there was nothing else)."""
+    t = FILLER.sub("", s)
+    return t if t == s else t[:1].upper() + t[1:]
+
+
+# Questions she can only answer with a camera picture. Asked without one, some brains make up clothes and rooms.
+_LOOKS = r"shirt|t-shirt|top|sweater|hoodie|jacket|dress|pants|jeans|shorts|shoes|socks|hat|cap|glasses|outfit|clothes|hair|beard|eyes|face|room|desk|wall|background"
+SEE = re.compile(r"\bwhat(?:'s| is| am| are|)? (?:i'm |i am |am i |i )?(?:wearing|holding)\b|\bwhat (?:do|can) you see\b|\b(?:can|do) you see (?:me|this|my|what i'm (?:wearing|holding))\b"
+                 r"|\bhow do i look\b|\bdo i look\b|\bwhat do i look like\b|\bdescribe (?:me|my (?:%s))\b|\b(?:take|have) a look\b|\blook at (?:me|this|my)\b"
+                 r"|\bwhat colou?r (?:is|are) my (?:\w+ )?(?:%s)\b|\bhow (?:does|do|is|are) my (?:\w+ )?(?:%s)\b|\bis my (?:%s)\b|\bwhat(?:'s| is) (?:behind me|on my (?:desk|wall|head|face|shirt))\b"
+                 % ((_LOOKS,) * 4), re.I)
+
+
+def cant_see(heard, tried, known=""):
+    """No camera picture came with what they said: her fixed answer if it needs one, else None (then the brain answers).
+    tried: the camera was asked for a picture and gave none. known: what they told her (saved facts, this conversation),
+    so "what color is my hair?" still gets a real answer when they've said it."""
+    m = SEE.search(heard)
+    if not m: return None
+    if tried: return "I couldn't get a camera picture. Check that your camera is on and allowed, then say \"take a look\"."
+    colour = r"\b(?:black|white|gr[ae]y|brown|blond\w*|red\w*|ginger|auburn|blue|green|hazel|yellow|orange|pink|purple|navy|tan|beige|silver|gold\w*|dark|light)\b"
+    if re.search(r"colou?r", m.group(0), re.I): known = " ".join(s for s in re.split(r"[.!?,;\n]", known) if re.search(colour, s, re.I))   # asked its colour: "your hair is pulled back" doesn't tell
+    if any(re.search(r"\b%s\b" % re.escape(w), known, re.I) for w in re.findall(r"\b(?:%s)\b" % _LOOKS, m.group(0), re.I)): return None
+    return "I can't see you right now. Say \"take a look\" and I'll check the camera."
 
 
 THINKING = re.compile(r"^\s*(<think>|thinking process|thinking:|thought process|okay,? (so )?the user|the user (says|is|asks|wants))", re.I)
@@ -138,7 +171,7 @@ def think(messages, key, max_tokens=None):
             last = dict(messages[-1]); c = last["content"]
             last["content"] = (c + " /no_think") if isinstance(c, str) else [*c, {"type": "text", "text": "/no_think"}]
             msgs = [*messages[:-1], last]
-        buf, checked, thought, first = "", False, False, True
+        buf, checked, thought, first, dropped = "", False, False, True, ""
         for piece in _stream(msgs, key, max_tokens):
             buf += piece
             if not checked:
@@ -147,14 +180,17 @@ def think(messages, key, max_tokens=None):
                 if THINKING.search(buf): thought = True; break
             while ((m := re.search(r"^(.{%d,}?[.!?])\s+" % (2 if first else 12), buf, re.S))
                    or (m := re.search(r"^((?:\S+\s+){%d,}?\S+?[,;:\u2014][\"\u201d']?)\s+" % (3 if first else 16), buf, re.S))):   # long one: break at a comma/dash
-                buf = buf[m.end():]; first = False                       # the tiny opener goes out on its own
-                if (t := speakable(m.group(1))):
-                    yield t
+                buf = buf[m.end():]                                      # the tiny opener goes out on its own
+                t = speakable(m.group(1))
+                if first and t and not (t2 := no_filler(t)): dropped = t; continue   # only "Hmm...": skip it, the next piece is the opener
+                if first and t: t = t2[:1].upper() + t2[1:] if dropped else t2
+                if t: first = False; yield t
         if thought:
             print("  (brain started thinking out loud, asking again)", flush=True); continue
         if not checked and THINKING.search(buf): continue
-        if (t := speakable(buf)):
-            yield t
+        t = speakable(buf)
+        if first: t = no_filler(t) or dropped or t; t = t[:1].upper() + t[1:] if dropped else t                        # (an answer that is only "Okay." is still said)
+        if t: yield t
         return
     yield "Sorry, I dozed off there. Say that again?"
 

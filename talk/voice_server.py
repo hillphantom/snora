@@ -9,11 +9,12 @@ import threading
 import numpy as np, torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gpulock import gpu_turn
+import gpu                                     # NVIDIA or Intel card (and the Intel softmax fix, needed before OmniVoice runs)
 from omnivoice import OmniVoice
 
 PORT = int(os.environ.get("SNORA_VOICE_PORT", "47910"))
 HOST = os.environ.get("SNORA_VOICE_HOST", "127.0.0.1")   # 0.0.0.0 inside Docker (the port is still only open on 127.0.0.1)
-DEVICE = os.environ.get("SNORA_VOICE_DEVICE", "cuda:0")
+DEVICE = os.environ.get("SNORA_VOICE_DEVICE") or str(gpu.DEVICE)
 
 
 def log(*a):
@@ -50,7 +51,7 @@ def speak(f):
     if f.get("postprocess_output") == b"false": kw["postprocess_output"] = False
     with gpu_turn(first=True):                   # one card: the face waits while she says this line
         out = wav_bytes(model.generate(text=f["text"].decode("utf-8"), **kw)[0])
-        torch.cuda.empty_cache()                 # hand the working memory back: brain and face share this card
+        gpu.empty_cache()                        # hand the working memory back: brain and face share this card
     return out
 
 

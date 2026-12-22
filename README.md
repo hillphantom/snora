@@ -97,7 +97,7 @@ Click the gear (or press `,`):
 - **Snora:** attitude (gentle, friendly, cheeky, sassy, savage), answer length, face quality, and how much of the conversation she keeps in mind (with a recommended setting for your card).
 - **Memory:** what she knows about you. Edit, add or delete anything.
 - **Models:** her brains. Switch between them, download others, or remove ones you don't use. Brains I've tested with Snora are marked.
-- **Camera and mic:** pick your devices.
+- **Camera and mic:** pick your devices, and choose whether she keeps the last 10 things she heard as sound files (`talk/out/heard`). That's for troubleshooting the mic, it's on by default, and the files never leave your computer.
 - **Privacy:** export or forget everything.
 - **General:** your card, the first-meeting setup, and uncensored brains (16 GB+ only, behind an 18+ confirmation).
 

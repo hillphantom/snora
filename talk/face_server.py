@@ -11,6 +11,8 @@ import glob, os, pickle, queue, socket, subprocess, sys, threading, time
 try: import winsound                                # Windows window: plays her sound itself
 except ImportError: winsound = None                 # Docker/Linux: the web page plays it
 import cv2, numpy as np, torch
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gpu                                          # NVIDIA or Intel card (and the Intel softmax fix)
 
 sys.path.insert(0, os.getcwd())
 from transformers import WhisperModel
@@ -28,11 +30,13 @@ FACE = os.environ.get("SNORA_FACE") or os.path.join(os.path.dirname(os.path.absp
 # forwards then backwards, so the pack holds only the forward half.
 IDLE_LOOP = os.environ.get("SNORA_IDLE_LOOP", "")   # dev only: a folder of PNGs instead of idle.mp4
 FPS, BATCH, PORT, SHOW_H = 25, int(os.environ.get("SNORA_BATCH", "8")), 47800, int(os.environ.get("SNORA_FACE_H", "720"))
-RENDER_FPS = 16.0                                   # measured on the 3060; used to guess where the head will be
+FIRST = min(BATCH, int(os.environ.get("SNORA_FIRST_BATCH", "4")))   # a smaller first batch: her lips start sooner
+RATE = {}                                           # frames drawn per second, per face quality step, measured as she talks
+RATE_GUESS = float(os.environ.get("SNORA_RENDER_FPS", "16"))   # before the first measurement (the RTX 3060's speed)
 STEP = int(os.environ.get("SNORA_FACE_STEP") or ("2" if os.environ.get("SNORA_FACE_HALF") == "1" else "1"))
 # one card: draw only every STEP-th mouth image (STEP=3: 8 a second) and blend smoothly between them; STEP times less GPU work
 import settings
-CARD_GB = torch.cuda.get_device_properties(0).total_memory / 2**30 if torch.cuda.is_available() else 0
+CARD_GB = gpu.card_gb()
 
 
 def face_step():
@@ -43,7 +47,7 @@ def face_step():
     if os.environ.get("SNORA_FACE_STEP"): return STEP
     return settings.FACE_STEP[settings.face_for_card(CARD_GB)]
 A = f"./results/v15/avatars/{AVATAR}"
-dev = torch.device("cuda:0")
+dev = gpu.DEVICE
 
 
 def log(*a):
@@ -94,14 +98,14 @@ if os.path.isfile(os.path.join(FACE, "talk.mp4")):
     masks = there_and_back(cv2.cvtColor(pack[k], cv2.COLOR_GRAY2BGR) for k in sorted(pack.files))
     coords = there_and_back(pickle.load(open(os.path.join(FACE, "coords.pkl"), "rb")))
     mcoords = there_and_back(pickle.load(open(os.path.join(FACE, "mask_coords.pkl"), "rb")))
-    if not REMOTE: latents = there_and_back(torch.load(os.path.join(FACE, "latents.pt")))
+    if not REMOTE: latents = there_and_back(torch.load(os.path.join(FACE, "latents.pt"), map_location="cpu"))
 else:                                               # dev: an avatar prepared by MuseTalk itself
     log("loading face", AVATAR)
     frames = read_imgs(srt(f"{A}/full_imgs/*.png"))
     masks = read_imgs(srt(f"{A}/mask/*.png"))
     coords = pickle.load(open(f"{A}/coords.pkl", "rb"))
     mcoords = pickle.load(open(f"{A}/mask_coords.pkl", "rb"))
-    if not REMOTE: latents = torch.load(f"{A}/latents.pt")
+    if not REMOTE: latents = torch.load(f"{A}/latents.pt", map_location="cpu")
 N = len(frames)
 h0, w0 = frames[0].shape[:2]
 SIZE = (int(w0 * SHOW_H / h0) // 2 * 2, SHOW_H)
@@ -241,9 +245,11 @@ def render(path, conn, gen=0):
     n = len(chunks)
     with lock:
         step = face_step()
-        start = max(clock["cursor"] + int(n / (RENDER_FPS * step) * FPS * 0.5) + 8, clock["free_from"])
+        r = RATE.get(step, RATE_GUESS * step)           # this card's measured drawing speed
+        lead = max(FIRST * step / r, (n / r - n / FPS) * 1.3) + 0.3   # start once the first batch is drawn, or later if drawing is slower than she talks
+        start = max(clock["cursor"] + int(lead * FPS) + 2, clock["free_from"])
         clock["free_from"] = start + n
-    item = dict(path=path, conn=conn, pcm=pcm, n=n, start=start, out=[], t0=time.time(), finished=False, gen=gen)
+    item = dict(path=path, conn=conn, pcm=pcm, n=n, start=start, out=[], t0=time.time(), finished=False, gen=gen, step=step)
     ready.put(item)
     tm, todo = {"gpu": 0.0}, queue.Queue()
 
@@ -262,9 +268,10 @@ def render(path, conn, gen=0):
         while len(item["out"]) < n: item["out"].append(prev[0])               # the last few frames
     bt = threading.Thread(target=blender); bt.start()
     todo_frames = list(range(0, n, step))
-    for b in range(0, len(todo_frames), BATCH):
+    for b0 in [0] + list(range(FIRST, len(todo_frames), BATCH)):
         tg = time.time()
-        sel = todo_frames[b:b + BATCH]
+        sel = todo_frames[b0:b0 + (FIRST if b0 == 0 else BATCH)]
+        if not sel: break
         idx = [(start + i) % N for i in sel]
         with gpu_turn():                          # one card: let the voice go first between batches
             lat = torch.cat([latents[i] for i in idx]).to(device=dev, dtype=unet.model.dtype)
@@ -274,10 +281,13 @@ def render(path, conn, gen=0):
         todo.put(list(zip(idx, recon)))
     todo.put(None); bt.join()
     item["finished"] = True
+    if n >= 24:                                       # learn this card's speed (a little careful: the slower of new and old counts more)
+        got_r = n / max(time.time() - item["t0"], 1e-3); old = RATE.get(step, got_r)
+        RATE[step] = min(old, got_r) * 0.6 + max(old, got_r) * 0.4
     del chunks, feats
-    torch.cuda.empty_cache()                          # give the memory back (OBS shares this card)
+    gpu.empty_cache()                                 # give the memory back (the brain and voice share this card)
     log(f"rendered {n} frames ({n / FPS:.1f}s of speech) in {time.time() - t:.1f}s [face {'full' if step == 1 else 'light'}, gpu {tm['gpu']:.1f}s, "
-        f"peak {torch.cuda.max_memory_allocated() / 2**30:.1f} GB]"); torch.cuda.reset_peak_memory_stats()
+        f"peak {gpu.peak_gb():.1f} GB]"); gpu.reset_peak()
 
 
 def renderer():
@@ -300,8 +310,9 @@ def can_start(it):
     got, n = len(it["out"]), it["n"]
     if it["finished"] or got >= n: return True
     if REMOTE: return got >= min(n, 6)               # the remote face sends 6 frames first, then draws faster than she talks
-    if got < BATCH: return False
+    if got < FIRST: return False
     rate = got / max(time.time() - it["t0"], 1e-3)
+    if it.get("step") in RATE: rate = max(rate, RATE[it["step"]] * 0.85)   # early on, the speed so far undersells this card
     return (n - got) / rate <= (n / FPS) * 0.85
 
 
@@ -348,7 +359,7 @@ if os.environ.get("SNORA_WEB") == "1":             # her window is a web page (n
 _w = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "warmup.wav")
 os.makedirs(os.path.dirname(_w), exist_ok=True)       # (a fresh download has no out folder)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", "2", _w], check=True)
-if not REMOTE: render(_w, None); ready.get(); torch.cuda.empty_cache(); log("warmed up")
+if not REMOTE: render(_w, None); ready.get(); gpu.empty_cache(); log("warmed up")
 threading.Thread(target=renderer, daemon=True).start()
 threading.Thread(target=server, daemon=True).start()
 if WEB:

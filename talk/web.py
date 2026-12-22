@@ -35,6 +35,7 @@ class Web:
         self.on_cmd, self.on_snap, self.log = on_cmd, on_snap, log
         self.jpeg, self.seq, self.cv = b"", 0, threading.Condition()
         self.clients, self.audio, self.state = [], {}, {}
+        self.want_snap = False
         try:                                           # the mic picked for the old window: the page picks the same one first
             with open(os.path.join(HERE, "mic.json"), encoding="utf-8") as f: self.state["mic_hint"] = json.load(f)["mic"]
         except (OSError, ValueError, KeyError): pass
@@ -68,17 +69,17 @@ class Web:
     def ask_snap(self):
         """Returns False when no page is open (then there's no camera to ask)."""
         if not self.clients: return False
-        self.send(t="snap"); return True
+        self.want_snap = True                                          # one picture, from the page opened last (two open pages each took one,
+        self.clients[-1].put(b'data: {"t": "snap"}\n\n'); return True   # and the second was never deleted)
 
     # --- settings ---------------------------------------------------------------------------------
     def card(self):
         """This PC's graphics card: name and memory in GB (once)."""
         if getattr(self, "_card", None): return self._card
-        c = {"name": "no NVIDIA card found", "gb": 0.0}
+        c = {"name": "no graphics card found", "gb": 0.0}
         try:
-            torch = sys.modules.get("torch")
-            if torch and torch.cuda.is_available():
-                pr = torch.cuda.get_device_properties(0); c = {"name": pr.name, "gb": round(pr.total_memory / 2**30, 1)}
+            g = sys.modules.get("gpu")                     # the face program has already picked the card
+            if g and g.card(): c = {"name": g.card()["name"], "gb": g.card()["gb"]}
             else:
                 out = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
                                      capture_output=True, text=True, timeout=10).stdout.splitlines()[0].split(",")
@@ -299,7 +300,8 @@ class Web:
                             except OSError: web.mic = None
                 elif self.path == "/cmd":
                     web.on_cmd(body.decode("utf-8", "replace").strip())
-                elif self.path == "/snap":
+                elif self.path == "/snap" and web.want_snap:         # (a picture nobody asked for is never saved)
+                    web.want_snap = False
                     f = os.path.join(HERE, "out", "face", f"snap-{time.time():.3f}.jpg")
                     os.makedirs(os.path.dirname(f), exist_ok=True)
                     with open(f, "wb") as o: o.write(body)

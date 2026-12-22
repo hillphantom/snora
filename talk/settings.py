@@ -7,13 +7,14 @@ The settings page writes it; the talk loop reads it before every answer, so a ch
   face      face quality: light | full | best ("" = picked from the card: Light under 16 GB, Full under 24 GB, Best above)
   adult     the person confirmed they're 18 or older (needed for uncensored brains; never on cards under 16 GB)
   auto_memory  saves what they clearly say about themselves without being told (9B and bigger brains only; off by default; not built yet)
+  recordings   keeps the last 10 things she heard as sound files (talk/out/heard) to troubleshoot the mic; on by default
 The memory slider lives in profile.json (see memory.py)."""
 import json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ.get("SNORA_DATA") or os.path.join(HERE, "..", "data")
 PATH = os.path.join(DATA, "settings.json")
-DEFAULTS = {"attitude": "cheeky", "length": "normal", "brain": "", "ctx": 0, "face": "", "adult": False, "auto_memory": False}
+DEFAULTS = {"attitude": "cheeky", "length": "normal", "brain": "", "ctx": 0, "face": "", "adult": False, "auto_memory": False, "recordings": True}
 ATTITUDES = ["gentle", "friendly", "cheeky", "sassy", "savage"]
 LENGTHS = ["short", "normal", "chatty"]
 FACES = ["light", "full", "best"]
@@ -37,7 +38,7 @@ def save(**kw):
         if k == "length" and v not in LENGTHS: continue
         if k == "face" and v not in FACES + [""]: continue
         if k == "ctx": v = int(v) if int(v) in CTX_STOPS else 0
-        if k in ("adult", "auto_memory"): v = bool(v)
+        if k in ("adult", "auto_memory", "recordings"): v = bool(v)
         s[k] = v
     os.makedirs(DATA, exist_ok=True)
     tmp = PATH + ".tmp"

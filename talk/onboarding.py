@@ -9,7 +9,7 @@ import re
 import memory, settings
 
 SKIP = re.compile(r"\b(skip|skip it|skip (?:the )?setup|not now|later|no thanks)\b", re.I)
-NO = re.compile(r"^\W*(?:no|nope|nah|not really|nothing|i'm good|im good|no thanks|not now)\b", re.I)
+NO = re.compile(r"^\W*(?:(?:oh|um+|uh+|well|so|hmm+|ah)\W+)*(?:no|nope|nah|not really|not (?:right )?now|nothing|i'm good|im good|no thanks|not today|maybe later|later|pass|skip)\b", re.I)
 FILLER = re.compile(r"^\W*(?:(?:uh+|um+|er+|oh|well|so|hi|hey|hello|okay|ok|yeah|sure|alright)\b[\s,.!]*)+", re.I)
 NAME_ONLY = re.compile(r"^\W*(?:(?:it's|its|i'm|im|i am|just|call me|you can call me|my name is|my name's)\s+)?([A-Za-z][\w'-]*)\W*(?:please)?\W*$", re.I)
 ATTITUDE = [("savage", r"savage|brutal|roast|mean|harsh"), ("sassy", r"sassy|sass|attitude|snarky"),
