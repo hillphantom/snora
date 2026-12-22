@@ -1,15 +1,58 @@
+<div align="center">
+
 # Snora
 
 **A private AI you can talk to face to face. She runs entirely on your own computer.**
 
-Snora is a talking avatar: you speak, she listens, thinks, and answers out loud with a lip-synced face, like a video call. Her brain, ears, voice and face all run on your own graphics card. Nothing you say or show her leaves your computer: no cloud, no account, no subscription.
+![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)
+![Status: beta](https://img.shields.io/badge/status-extreme%20beta-orange)
+![Runs on: NVIDIA, 12 GB or more](https://img.shields.io/badge/runs%20on-NVIDIA%2C%2012%20GB%2B-76b900)
+![Cloud: none](https://img.shields.io/badge/cloud-none-blue)
 
-> ## ⚠️ Extreme beta
-> This is an early release, and I'm still improving it. Snora is a one-man project, and I have a full-time job, so please be patient with fixes and updates. Expect rough edges and the odd strange answer. If something breaks, please [let me know](../../issues/new/choose).
+<img src="docs/images/snora-talking.gif" alt="Snora talking" width="440">
+
+*Snora answering a question on an RTX 3060. No sound in this clip. Her face is AI-made: she isn't a real person.*
+
+[Which card?](#is-your-graphics-card-big-enough) · [Install](#install-and-start) · [What gets installed](#what-gets-installed) · [Her brains, tested](MODELS.md) · [Problems?](#problems)
+
+</div>
 
 ---
 
-## Before you start: is your graphics card big enough?
+Snora is a talking avatar. You speak, she listens, thinks, and answers out loud with a lip-synced face, like a video call. Her brain, ears, voice and face all run on your own computer. Nothing you say or show her leaves it: no cloud, no account, no subscription.
+
+- **Talks with you:** just speak, and interrupt her whenever you like.
+- **Sees when you ask:** say "take a look" and she takes one picture with your webcam. The camera is off the rest of the time.
+- **Remembers what you tell her to**, and forgets it when you say so.
+- **Has an attitude you choose**, from gentle to savage.
+- **Lets you swap her brain:** several AI models to pick from, [tested and compared](MODELS.md).
+
+> ### ⚠️ Extreme beta
+> This is an early release, and I'm still improving it. Snora is a one-man project, and I have a full-time job, so please be patient with fixes and updates. Expect rough edges and the odd strange answer. If something breaks, please [let me know](../../issues/new/choose).
+
+## What she looks like
+
+| Her window | Her settings |
+|:---:|:---:|
+| <img src="docs/images/snora-window.jpg" alt="Snora's window in the browser, with mute, volume, stop and settings buttons" width="420"> | <img src="docs/images/settings-snora.jpg" alt="Settings: attitude, answer length, face quality and conversation window" width="420"> |
+| **What she remembers** | **Her brains** |
+| <img src="docs/images/settings-memory.jpg" alt="Memory settings, with sample facts about a made-up user called Sam" width="420"> | <img src="docs/images/settings-models.jpg" alt="Model settings: the brain in use, and others to download" width="420"> |
+
+## How she works
+
+```mermaid
+flowchart LR
+    You(["You talk"]) --> Ears["Ears<br/>faster-whisper"]
+    Ears --> Brain["Brain<br/>Gemma or Qwen, in Ollama"]
+    Cam(["One webcam picture,<br/>only if you ask"]) -.-> Brain
+    Brain --> Voice["Voice<br/>OmniVoice"]
+    Voice --> Face["Face<br/>MuseTalk"]
+    Face --> Answer(["She answers"])
+```
+
+Every step runs on your computer.
+
+## Is your graphics card big enough?
 
 Snora needs an **NVIDIA graphics card**. How well she runs depends on its memory (VRAM):
 
@@ -42,8 +85,6 @@ To give her every bit of room on 12 GB:
 
 > **16 GB and 32 GB cards haven't been tested yet, but should work.** I built and tested Snora on a 12 GB card. Bigger cards get a bigger brain automatically. I don't have a 16 GB card to test on: I believe the 9B fits, but to be safe, use the 7B. The regular 7B and the 12B brains have only had their full test on a 24 GB Intel card, not yet on NVIDIA with her face and voice. If you get Snora running (or it doesn't run), on any card, please [send a test report](../../issues/new/choose). It helps a lot.
 
----
-
 ## What you need
 
 - An **NVIDIA graphics card** with **12 GB or more** (see above) and an up-to-date NVIDIA driver.
@@ -65,7 +106,7 @@ To give her every bit of room on 12 GB:
    ```
    docker compose up -d
    ```
-3. **Wait for the first start, and please be patient: this is a big download** (see [why it's so big](#why-is-the-first-start-so-big)). Leave it running until it's done. **Her page won't open until she's nearly ready**, so an empty page doesn't mean something is wrong. To watch her progress, once the command above has finished:
+3. **Wait for the first start, and please be patient: this is a big download** (see [how big, and how long](#how-big-is-the-download-and-how-long-does-it-take)). Leave it running until it's done. **Her page won't open until she's nearly ready**, so an empty page doesn't mean something is wrong. To watch her progress, once the command above has finished:
    ```
    docker compose logs -f face
    ```
@@ -73,21 +114,23 @@ To give her every bit of room on 12 GB:
 4. Open **http://127.0.0.1:47820** in your browser (Chrome or Edge recommended), click **Wake Snora**, and allow the microphone.
 5. Say hello.
 
-Later starts take a few minutes while she loads.
+Later starts take a minute or two on my PC while she loads.
 
-### Why is the first start so big?
+### How big is the download, and how long does it take?
 
-Snora doesn't use anyone's cloud. Everything that makes her work runs on your own computer, so all of it has to be downloaded once: **about 20 to 25 GB in total.**
+Snora doesn't use anyone's cloud, so everything that makes her work has to be downloaded to your computer once: **about 20 to 25 GB**. Most of that is AI models and the programs that run them.
 
-| What | Download |
+**Fast internet helps a lot.** My own first start took **20 minutes**, from the start command to "She's listening", on a 12 GB card with fast internet:
+
+| Step | Time in my test |
 |---|---|
-| The programs that run her AI models on your graphics card | about 8 to 9 GB |
-| Her brain (the AI model she thinks with, picked for your card) | about 5 to 8 GB |
-| Her face (the AI models that move her lips) | about 3.7 GB |
-| Her voice (the AI model she speaks with) | about 3 GB |
-| Her ears (the AI model that understands you) | about 0.5 GB |
+| Download and set up the programs | 12 minutes |
+| Download her voice and face models | 5 minutes |
+| Download her brain, then get ready to talk | 3 minutes |
 
-**Fast internet helps a lot.** My own test took **20 minutes** from the start command to "She's listening", on a 12 GB card with fast internet. On slower internet, expect roughly this for the download alone, with setting up on top:
+That was with the smaller Qwen 4B brain. Today's starting brains are 2 to 4 GB bigger, so expect a bit longer.
+
+On slower internet, expect roughly this **for the download alone**, with setting up on top. These are calculated, not tested:
 
 | Your internet | Download time |
 |---|---|
@@ -95,11 +138,39 @@ Snora doesn't use anyone's cloud. Everything that makes her work runs on your ow
 | 50 Mbps | about an hour |
 | 25 Mbps | about 2 hours |
 
-You only do this once. After that, nothing big is downloaded again unless you add another brain or update her, and she works offline.
+You only do this once. After that she works offline, and nothing big is downloaded again unless you add another brain or update her.
 
-> **Be patient with her first answer.** Each time Snora starts, her first reply or two are slower while she warms up. The same goes for the first answer after you switch her brain or change her conversation window in Settings, because she reloads her brain then. Once she's warmed up, she answers much faster.
+> **Be patient with her first answer, too.** Each time Snora starts, her first reply or two are slower while she warms up. The same goes for the first answer after you switch her brain or change her conversation window in Settings. Once she's warmed up, she answers much faster.
 
-**To stop her:** `docker compose stop` (in the same folder).
+## What gets installed
+
+You install **Docker**. Everything else goes inside Docker, kept apart from the rest of your computer. Snora doesn't install any other programs on Windows or Linux itself.
+
+| Part | What it is | What it does | Download |
+|---|---|---|---|
+| **Programs** | [Ollama](https://ollama.com), and [PyTorch](https://pytorch.org) with NVIDIA's CUDA | Run her AI models on your graphics card | about 8 to 9 GB |
+| **Brain** | [Gemma 4](https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF) by Google (other brains are optional) | Thinks of her answers, and looks at pictures when you ask | about 5 to 8 GB, depending on your card |
+| **Face** | [MuseTalk](https://huggingface.co/TMElyralab/MuseTalk) and its helper models | Moves her lips to her voice | about 3.7 GB |
+| **Voice** | [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) | Speaks her answers | about 3 GB |
+| **Ears** | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (Whisper small.en, English) | Turns what you say into text | about 0.5 GB |
+| **Snora herself** | The code in this repo | Ties it all together, and gives you her window | about 30 MB |
+
+The downloads come from Docker Hub, Hugging Face, GitHub, Ollama and the usual Python and Linux package sites. Once unpacked, it all takes about 40 to 50 GB of disk space.
+
+**Where your things are kept:** her memories and settings are in Docker, on your own computer. The last 10 things she heard are in `talk/out/heard`, and you can turn that off in Settings.
+
+## Stop, update or remove her
+
+Run these in the `snora/docker` folder:
+
+| To... | Run |
+|---|---|
+| **Stop her** (keeps everything) | `docker compose stop` |
+| **Start her again** | `docker compose up -d` |
+| **Update her**, if you used `git clone` | `git pull`, then `docker compose up -d --build --force-recreate` |
+| **Remove her completely**, with her models **and her memories of you** | `docker compose down --volumes --rmi all` |
+
+The last one can't be undone. It leaves Docker itself installed; uninstall that like any other program if you don't need it.
 
 ## Meeting her
 
@@ -156,9 +227,12 @@ Snora is a work in progress. Coming up:
 
 Snora's own code is under the [MIT licence](LICENSE).
 
-She's built on these open projects, each under its own licence. Please check them before any commercial use:
+She's built on these projects, each under its own licence. **Please check them before any commercial use:**
 
-- **Face:** [MuseTalk](https://github.com/TMElyralab/MuseTalk) by Tencent Music Entertainment (code MIT; its model weights have their own terms).
-- **Voice:** [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) by k2-fsa (Apache-2.0).
-- **Ears:** [faster-whisper](https://github.com/SYSTRAN/faster-whisper) with OpenAI's Whisper models (MIT).
-- **Brain:** [Ollama](https://ollama.com) (MIT) running Qwen 3.5 and Gemma 4 models. Each has its own licence: see [where they come from](MODELS.md#where-they-come-from).
+| Part | Project | Licence |
+|---|---|---|
+| Face | [MuseTalk](https://github.com/TMElyralab/MuseTalk) by Tencent Music Entertainment | Code MIT. Its authors ask you to check commercial use of the model weights |
+| Voice | [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) by k2-fsa | Apache-2.0 |
+| Ears | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) with OpenAI's Whisper models | MIT |
+| Brain | [Ollama](https://ollama.com), running Gemma 4 and Qwen 3.5 models | Ollama is MIT. Each model has its own: see [where they come from](MODELS.md#where-they-come-from) |
+| Her idle movement | Made with [LivePortrait](https://github.com/KwaiVGI/LivePortrait), which uses [InsightFace](https://github.com/deepinsight/insightface) models | InsightFace's models are for non-commercial research use |

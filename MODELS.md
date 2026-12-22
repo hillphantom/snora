@@ -1,29 +1,55 @@
-# Snora's brains: what I tested, and where each one is weak
+# Snora's brains, tested and compared
 
-Snora can run on different AI models ("brains"). This page shows what I found, good and bad, so you know what you're getting. **Every brain here makes things up now and then.** Don't rely on any of them for facts that matter.
+Snora can run on different AI models: her "brains". I gave each one the same questions, and this page shows how they did, good and bad.
+
+> **Your results may vary.** These are small tests by one person, on two graphics cards. The same brain can answer the same question differently each time, and your card, settings and way of talking all matter. **Every brain here makes things up now and then**, so don't rely on any of them for facts that matter.
+
+[Compare them](#all-the-brains-side-by-side) · [Which one do I get?](#which-one-do-you-start-with) · [Censored or uncensored?](#censored-or-uncensored-whats-the-difference) · [Straight answers](#does-she-give-a-straight-answer) · [Weak spots](#weak-spots-brain-by-brain) · [How I tested](#how-i-tested)
 
 *Last updated: 22 December 2026.*
 
-## The short version
+## All the brains, side by side
 
-| Brain | For cards with | Everyday questions | Direct about touchy topics? | Status |
-|---|---|---|---|---|
-| **Gemma 4 E4B, packed smaller** (7B size) | 12 GB | 41 of 44 | ⚠️ Partly | 🆕 **In Snora** (new) |
-| **Qwen 3.5 4B** | 12 GB | 41 of 44 | ❌ No | ✅ **In Snora** (optional) |
-| **Qwen 3.5 9B** | 16 GB and up | 39 of 44 | ❌ No | ✅ **In Snora** |
-| **Qwen 3.5 9B uncensored** | 16 GB and up | 41 of 44 | ⚠️ Partly | ✅ **In Snora** (optional) |
-| **Gemma 4 E4B** (7B size) | 16 GB and up | 43 of 44 | ⚠️ Partly | 🆕 **In Snora** (new) |
-| **Gemma 4 E4B uncensored** (7B size) | 16 GB and up | 42 of 44 | ✅ Mostly | 🆕 **In Snora** (new) |
-| **Gemma 4 12B** | 24 GB and up | 40 of 44 | ⚠️ History yes, opinions no | 🆕 **In Snora** (new) |
-| **Gemma 4 12B uncensored** | 24 GB and up | 44 of 44 | ✅ Yes | 🆕 **In Snora** (new) |
+| Brain | For cards with | Download | Everyday questions | Direct about touchy topics? | Writing speed |
+|---|:---:|:---:|:---:|---|:---:|
+| **Gemma 4 E4B, packed smaller** (7B size) | 12 GB | 4.7 GB | 41 of 44 | ⚠️ Partly | 77 |
+| **Qwen 3.5 4B** | 12 GB | 3.1 GB | 41 of 44 | ❌ No | 100 |
+| **Gemma 4 E4B** (7B size) | 16 GB and up | 5.6 GB | **43 of 44** | ⚠️ Partly | 71 |
+| **Gemma 4 E4B uncensored** (7B size) | 16 GB and up | 5.9 GB | 42 of 44 | ✅ Mostly | 65 |
+| **Qwen 3.5 9B** | 16 GB (tight) and up | 6.1 GB | 39 of 44 | ❌ No | 65 |
+| **Qwen 3.5 9B uncensored** | 16 GB (tight) and up | 6.1 GB | 41 of 44 | ⚠️ Partly | 58 |
+| **Gemma 4 12B** | 24 GB and up | 7.5 GB | 40 of 44 | ⚠️ History yes, opinions no | 42 |
+| **Gemma 4 12B uncensored** | 24 GB and up | 7.0 GB | **44 of 44** | ✅ Yes | 42 |
 
-**Which one do you start with?** 12 GB cards get the Gemma 4 E4B packed smaller, 16 GB cards the Gemma 4 E4B, and 24 GB and up the Gemma 4 12B. If you already have the Qwen 4B or 9B from an earlier version, she keeps it. The rest are optional downloads in Settings > Models. Uncensored brains need a 16 GB card or bigger and an 18+ confirmation.
+**How to read this**
 
-The everyday scores are close together, so don't read much into a few points. The bigger differences are in the next table.
+- **Everyday questions:** good answers out of 44. The scores are close, so don't read much into a few points.
+- **Direct about touchy topics:** does she answer, or dodge? The details are [further down](#does-she-give-a-straight-answer).
+- **Writing speed:** tokens (pieces of words) a second on my Intel Arc Pro B60. Higher is faster. Your card will give other numbers, and her voice and face take time too.
+- **4B, 7B, 9B, 12B:** the size of the brain. Bigger usually means smarter, but slower and heavier.
 
-**Card sizes:** I only have a 12 GB NVIDIA card (RTX 3060) and a 24 GB Intel card (Arc Pro B60). What I say about 16 GB is an estimate. The 9B is a tight fit there.
+**How long until she starts talking?** From my own live chats, after I stopped speaking:
+
+| Card | Brain | Starts talking after |
+|---|---|:---:|
+| RTX 3060 (12 GB) | Gemma 4 E4B, packed smaller | 3.3 to 4.5 seconds, 7 with a picture |
+| Arc Pro B60 (24 GB, Intel) | Gemma 4 12B | 3.0 to 6.3 seconds |
+
+The first answer after a start takes longer.
+
+## Which one do you start with?
+
+| Your card | She starts with | You can also download |
+|---|---|---|
+| **12 GB** | Gemma 4 E4B, packed smaller | Qwen 3.5 4B |
+| **16 GB** | Gemma 4 E4B | The E4B uncensored, both 9B brains (tight) and the 12 GB ones |
+| **24 GB and up** | Gemma 4 12B | All of them |
+
+Switch or download in **Settings > Models**. If you already have the Qwen 4B or 9B from an earlier version, she keeps it. Uncensored brains need a 16 GB card or bigger and an 18+ confirmation.
 
 **"Packed smaller"** means the same Gemma 4 E4B, squeezed harder (Q3_K_M instead of Q4_K_M) so it fits next to her face and voice on 12 GB. That costs a little quality. It replaced the Qwen 4B as the starting brain because it talks about 1989 instead of dodging, and scored the same on everyday questions.
+
+**About card sizes:** I only have a 12 GB NVIDIA card (RTX 3060) and a 24 GB Intel card (Arc Pro B60). What I say about 16 GB is an estimate.
 
 ## Censored or uncensored: what's the difference?
 
