@@ -74,7 +74,15 @@ async function play(id) {
   if (!ctx) return;
   if (!buffers[id]) { load(id); try { await pending[id]; } catch (e) { return; } }
   const s = ctx.createBufferSource(); s.buffer = buffers[id]; s.connect(gain); s.start();
-  playing.push(s); s.onended = () => { playing = playing.filter(x => x !== s); delete buffers[id]; delete pending[id]; };
+  const t0 = performance.now(), d0 = drops();
+  playing.push(s); s.onended = () => { soundReport(id, s, t0, d0); playing = playing.filter(x => x !== s); delete buffers[id]; delete pending[id]; };
+}
+// how the sound really came out: dropouts (when the browser can tell) and seconds it ran over; one line in her log
+function drops() { const p = ctx && ctx.playbackStats; return p ? { n: p.underrunEvents ?? p.fallbackFramesEvents ?? 0, s: p.underrunDuration ?? p.fallbackFramesDuration ?? 0 } : null; }
+function soundReport(id, s, t0, d0) {
+  if (!ctx || !s.buffer || !playing.includes(s)) return;            // (stopped early: nothing to report)
+  const over = (performance.now() - t0) / 1000 - s.buffer.duration, d = drops();
+  cmd(`sound ${id} ran over ${over.toFixed(2)}s, ` + (d && d0 ? `dropouts ${d.n - d0.n} (${((d.s - d0.s) * 1000).toFixed(0)} ms)` : "dropouts unknown") + `, delay ${((ctx.outputLatency || 0) * 1000).toFixed(0)} ms`);
 }
 function stopAll() { playing.forEach(s => { try { s.stop(); } catch (e) {} }); playing = []; }
 
@@ -164,7 +172,8 @@ function sleepHere() {
 }
 $("wake").onclick = async () => {
   tabs.postMessage({ wake: me });
-  ctx = new AudioContext(); gain = ctx.createGain(); gain.gain.value = $("vol").value / 100; gain.connect(ctx.destination);
+  ctx = new AudioContext({ latencyHint: 0.04 });          // a bigger sound buffer: the default (for games) crackled and stuttered on a busy PC
+  gain = ctx.createGain(); gain.gain.value = $("vol").value / 100; gain.connect(ctx.destination);
   $("start").classList.add("gone");
   try { await startMic(); } catch (e) { status("No microphone: " + e.message); }
 };

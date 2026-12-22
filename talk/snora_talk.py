@@ -18,7 +18,7 @@ import numpy as np
 import memory, parts, onboarding, settings
 
 ap = argparse.ArgumentParser(); ap.add_argument("--mic", action="store_true"); ap.add_argument("--cam"); ap.add_argument("--nocam", action="store_true"); ap.add_argument("--wav")
-ap.add_argument("--image"); ap.add_argument("--mute", action="store_true"); ap.add_argument("--face", action="store_true"); ap.add_argument("--steps", type=int, default=16)   # her voice: 16 steps (speed first; 24 says words like "Docker" more cleanly, ~0.4 s slower a sentence)
+ap.add_argument("--image"); ap.add_argument("--mute", action="store_true"); ap.add_argument("--face", action="store_true"); ap.add_argument("--steps", type=int, default=int(os.environ.get("SNORA_VOICE_STEPS") or 16))   # her voice: 16 steps (speed first; 24 says words like "Docker" more cleanly, ~0.4 s slower a sentence)
 ap.add_argument("--web", action="store_true")   # her window is the web page: mic and camera come from the browser
 a = ap.parse_args()
 SR, CHUNK = 16000, 1600                       # 100 ms at a time
@@ -51,11 +51,11 @@ def listen(q, pre=None):
     while True:
         check_keys()
         c = q.get()
+        if c is None:                                  # (checked before mute: a muted loop used to miss it and stay running forever)
+            raise SystemExit("The microphone stopped. Try --mic to pick another.")
         if MUTED[0] and not a.wav:                     # (a --wav test ignores the mute button)
             recent, speech, quiet = [], [], 0.0
             continue
-        if c is None:
-            raise SystemExit("The microphone stopped. Try --mic to pick another.")
         recent = (recent + [c])[-5:]
         w = np.concatenate(recent); w = np.pad(w, (0, -len(w) % 512))
         p = float(np.max(np.asarray(vad(w)).ravel()[-4:]))
@@ -249,13 +249,14 @@ def reply(heard, history, t_done, pic_job=None):
         blind = parts.cant_see(heard, parts.wants_look(heard), " ".join([known, note, *told]))
     lines, sound, t = [], queue.Queue(), {}
     CUT.clear(); done_talking, got = threading.Event(), [None]
-    base = STARTED[0]
+    base, base_drawn = STARTED[0], DRAWN[0]
     def speak(s):
         t.setdefault("thought", time.time() - t_done); lines.append(s); print("Snora:", s, flush=True)
         wait_till = time.time() + 15                   # (never forever, in case a sentence failed to render)
-        while ONE_CARD and FACE and len(lines) > 1 and STARTED[0] - base < len(lines) - (1 if len(lines) == 2 else 2) and not CUT.is_set() and time.time() < wait_till:
+        behind = lambda: DRAWN[0] - base_drawn < len(lines) - 1 if VOICE_AFTER_FACE else STARTED[0] - base < len(lines) - (1 if len(lines) == 2 else 2)
+        while ONE_CARD and FACE and len(lines) > 1 and behind() and not CUT.is_set() and time.time() < wait_till:
             time.sleep(0.02)                           # one card: piece 2 waits till she starts piece 1 (its face goes first), later ones stay 2 ahead
-        tv = time.time(); d = say_retry(s)
+        tv = time.time(); d = say_retry(s, len(lines) == 1)
         print(f"  [voice {len(lines)}: {tv - t_done:.1f}s -> {time.time() - t_done:.1f}s]", flush=True)
         if not CUT.is_set(): sound.put(d)
     def work():
@@ -317,13 +318,15 @@ def reply(heard, history, t_done, pic_job=None):
 
 print("Waking Snora up...", flush=True)
 EARS, VK, BK, history = parts.load_ears(), parts.voice_key(), parts.brain_key(), []
-def say_retry(s):
+FIRST_STEPS = int(os.environ.get("SNORA_VOICE_STEPS_FIRST") or 0)   # fewer steps for the sentence they're waiting for (0 = same as the rest)
+def say_retry(s, first=False):
     """Her voice, with one retry (a voice server sometimes drops a connection)."""
+    steps = first and FIRST_STEPS or a.steps
     try:
-        return parts.say(s, VK, a.steps)
+        return parts.say(s, VK, steps)
     except Exception as e:
         print("  (voice hiccup, trying again:", repr(e)[:80] + ")", flush=True)
-        return parts.say(s, VK, a.steps)
+        return parts.say(s, VK, steps)
 
 
 def keep_awake():
@@ -348,6 +351,8 @@ FACE = None
 FACE_EVENTS = queue.Queue()
 MIC_Q = None
 STARTED = [0]                                     # sentences her face has started saying (counted as they start)
+DRAWN = [0]                                       # sentences her face has finished drawing
+VOICE_AFTER_FACE = os.environ.get("SNORA_VOICE_AFTER_FACE") == "1"   # make the next voice only once this sentence is fully drawn (slow voice steps froze her mouth)
 ONE_CARD = os.environ.get("SNORA_GPU_LOCK") == "1"   # everything on one GPU: voice only one sentence ahead
 
 
@@ -363,6 +368,7 @@ def face_reader(f):
             SNAPS.put(line[5:].strip())
         elif line.strip() == "stop":                     # STOP button on her window
             print("  (STOP pressed)", flush=True); CUT.set()
+        elif line.startswith("drawn"): DRAWN[0] += 1
         else:
             if line.startswith("start"): STARTED[0] += 1
             FACE_EVENTS.put((time.time(), line))          # when it happened, not when the loop got round to it
@@ -396,6 +402,7 @@ try:
         t_ears = time.time(); heard = parts.hear(EARS, pcm); save_heard(pcm)
         print(f"  [ears took {time.time() - t_ears:.1f}s]", flush=True)
         if not heard: continue
+        if parts.just_noise(heard, float(np.max(np.abs(pcm)))): print(f"  (almost silent, and Whisper made \"{heard}\" of it: ignored)", flush=True); continue
         if pre_cut and JUST_HOLD.fullmatch(heard):    # just "hold on": she stays quiet and waits for the rest
             print(f"You: {heard}\n  (she's waiting for you)", flush=True); pre_cut = False; continue
         print("You:", heard, flush=True); pre = reply(heard, history, t0, pic_job)

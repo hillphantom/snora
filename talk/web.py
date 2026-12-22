@@ -8,7 +8,7 @@
   POST /snap        a webcam picture, only when the talk loop asked for one ("take a look")
   GET  /settings    the settings page; GET/POST /api/settings, POST /api/memory, GET /api/export, POST /api/brain/(pull|remove)
 Everything only on this computer (127.0.0.1) unless SNORA_WEB_HOST says otherwise (Docker)."""
-import json, os, queue, socket, subprocess, sys, threading, time, urllib.request
+import json, os, queue, re, socket, subprocess, sys, threading, time, urllib.request
 import memory, settings
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -16,18 +16,31 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HOST = os.environ.get("SNORA_WEB_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SNORA_WEB_PORT", "47820"))
 MIC_PORT = 47801
-TESTED = {"snora-small", "snora-medium", "snora-medium-uncensored",                # brains tried with Snora live (2026-12); the rest show "untested"
+TESTED = {"snora-small", "snora-medium", "snora-medium-uncensored", "snora-7b", "snora-7b-uncensored", "snora-12b-uncensored",   # brains tried with Snora live (2026-12); the rest show "untested"
           "qwen3.5:4b", "qwen3.5:9b", "huihui_ai/qwen3.5-abliterated:9b"}  # (the same brains without her settings)
 # Snora's own brains: listed in Settings even before they're downloaded. "Download" fetches the brain from ollama.com
-# and sets it up with her settings (= the matching .Modelfile). est4k / per_token: graphics memory in GB, from this PC.
+# or huggingface.co and sets it up with her settings (= the matching .Modelfile). est4k / per_token: graphics memory in GB, from this PC.
 CATALOG = [
     {"name": "snora-small", "from": "qwen3.5:4b", "label": "Qwen 3.5 4B · her brain for 12 GB cards", "params": 4.2, "gb": 3.1,
      "est4k": 3.5, "per_token": 4.07e-5, "ctx": 4096, "uncensored": False},
-    {"name": "snora-medium", "from": "qwen3.5:9b", "label": "Qwen 3.5 9B · her brain for 16 GB cards", "params": 9.0, "gb": 6.1,
+    {"name": "snora-7b", "from": "hf.co/unsloth/gemma-4-E4B-it-GGUF:Q4_K_M", "label": "Gemma 4 E4B (7B size) · for 16 GB cards and up", "params": 7.5, "gb": 5.6,
+     "est4k": 6.0, "per_token": 2.0e-5, "ctx": 8192, "uncensored": False, "penalty": 0},
+    {"name": "snora-7b-uncensored", "from": "hf.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive:Q4_K_M", "label": "Gemma 4 E4B uncensored (7B size) · for 16 GB cards and up", "params": 7.5, "gb": 5.9,
+     "est4k": 6.3, "per_token": 2.0e-5, "ctx": 8192, "uncensored": True, "penalty": 0},
+    {"name": "snora-medium", "from": "qwen3.5:9b", "label": "Qwen 3.5 9B · tight on 16 GB, fine on 24 GB", "params": 9.0, "gb": 6.1,
      "est4k": 6.8, "per_token": 4.07e-5, "ctx": 8192, "uncensored": False},
-    {"name": "snora-medium-uncensored", "from": "huihui_ai/qwen3.5-abliterated:9b", "label": "Qwen 3.5 9B uncensored · 16 GB cards", "params": 9.7, "gb": 6.1,
+    {"name": "snora-medium-uncensored", "from": "huihui_ai/qwen3.5-abliterated:9b", "label": "Qwen 3.5 9B uncensored · tight on 16 GB, fine on 24 GB", "params": 9.7, "gb": 6.1,
      "est4k": 6.9, "per_token": 1.55e-4, "ctx": 8192, "uncensored": True},
+    {"name": "snora-12b-uncensored", "from": "hf.co/HauhauCS/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced:Q4_K_M", "label": "Gemma 4 12B uncensored · for 24 GB cards and up", "params": 11.9, "gb": 7.0,
+     "est4k": 8.6, "per_token": 2.0e-5, "ctx": 8192, "uncensored": True, "penalty": 0},
 ]
+
+
+def brain_for_card(gb, have=()):
+    """Her normal brain for a card. 16 GB: the 7B (the 9B is a tight fit there), unless the 9B is already here from an
+    earlier version: an update never swaps her brain or downloads another one by itself."""
+    if gb < 15.5: return "snora-small"
+    return "snora-medium" if gb >= 23.5 or ("snora-medium" in have and "snora-7b" not in have) else "snora-7b"
 
 
 class Web:
@@ -103,7 +116,11 @@ class Web:
             layers = g("block_count", 32)
             if isinstance(g("attention.recurrent_layers", None), list):       # Qwen 3.5: only every 4th layer keeps a window
                 layers = sum(1 for x in g("attention.recurrent_layers") if not x)
-            kv = g("attention.head_count_kv", 8); kv = max(kv) if isinstance(kv, list) else kv
+            kv = g("attention.head_count_kv", 8); slides = g("attention.sliding_window_pattern", None)
+            if isinstance(slides, list):                                       # Gemma 4: most layers keep only a short window, the last ones share
+                full = [i for i, x in enumerate(slides) if not x and i < layers - g("attention.shared_kv_layers")]
+                layers, kv = len(full), max((kv[i] for i in full), default=1) if isinstance(kv, list) else kv
+            kv = max(kv) if isinstance(kv, list) else kv
             hd = g("attention.key_length", 0) + g("attention.value_length", 0) or 2 * g("embedding_length", 4096) // max(1, g("attention.head_count", 32))
             self._shows[(name, digest)] = {"vision": "vision" in (d.get("capabilities") or []),
                                            "per_token": layers * kv * hd * 2 * 1.3,      # fp16 window + ~30% working space
@@ -171,6 +188,7 @@ class Web:
         self.pulls = getattr(self, "pulls", {}); self.pulls[name] = {"status": "starting", "pct": 0}
         c = next((c for c in CATALOG if c["name"] == name), None)      # one of hers: get the brain it's made from
         try:
+            had = {m["name"] for m in json.load(self._ollama("/api/tags")).get("models", [])}
             for line in self._ollama("/api/pull", {"model": c["from"] if c else name, "stream": True}, timeout=3600):
                 d = json.loads(line)
                 if d.get("error"): raise RuntimeError(d["error"])
@@ -179,8 +197,10 @@ class Web:
             if c:                                                      # then set it up with her settings
                 self.pulls[name] = {"status": "setting up", "pct": 100}
                 for line in self._ollama("/api/create", {"model": name, "from": c["from"], "stream": True,
-                                                         "parameters": {"num_ctx": c["ctx"], "presence_penalty": 1.5}}, timeout=600):
+                                                         "parameters": {"num_ctx": c["ctx"], **({"presence_penalty": c.get("penalty", 1.5)} if c.get("penalty", 1.5) else {})}}, timeout=600):
                     if json.loads(line).get("error"): raise RuntimeError(json.loads(line)["error"])
+                if c["from"] not in had:                               # hers shares its files; left there, "Remove" wouldn't free the disk
+                    self._ollama("/api/delete", {"model": c["from"]}, method="DELETE").read()
             self.pulls[name] = {"status": "done", "pct": 100}
         except Exception as e:
             self.pulls[name] = {"status": f"failed: {getattr(e, 'reason', e)}", "pct": 0}
@@ -189,15 +209,16 @@ class Web:
         """First start (Docker): no brain picked yet, so pick hers for this card and download it if it isn't here.
         Returns the brain's name; the talk loop starts once it's ready. A brain picked in Settings, or SNORA_MODEL
         (set by hand), wins. Uncensored brains are never downloaded unasked."""
-        name = settings.load()["brain"] or os.environ.get("SNORA_MODEL")
+        name, have, err = settings.load()["brain"] or os.environ.get("SNORA_MODEL"), set(), None
+        for _ in range(1 if name else 30):             # (Ollama may still be starting: what's already here decides the pick)
+            try: have, err = {m["name"].split(":")[0] for m in json.load(self._ollama("/api/tags")).get("models", [])}, None; break
+            except Exception as e: err = e; time.sleep(0 if name else 1)
         if not name:
-            name = "snora-small" if self.card()["gb"] < 15.5 else "snora-medium"     # (large and XL: once picked and tested)
+            name = brain_for_card(self.card()["gb"], have)
             self.log(f"her brain for a {self.card()['gb']} GB card: {name}")
-        try: have = {m["name"].split(":")[0] for m in json.load(self._ollama("/api/tags")).get("models", [])}
-        except Exception as e:
-            self.log(f"can't reach her brain (Ollama) yet: {e}"); return name
+        if err: self.log(f"can't reach her brain (Ollama) yet: {err}"); return name
         if name.split(":")[0] in have or not any(c["name"] == name for c in CATALOG): return name
-        self.log(f"downloading her brain ({name}) from ollama.com: a few GB, only this once")
+        self.log(f"downloading her brain ({name}): a few GB, only this once")
         th = threading.Thread(target=self._pull, args=(name,), daemon=True); th.start()
         while th.is_alive():
             p = getattr(self, "pulls", {}).get(name, {})
@@ -299,7 +320,9 @@ class Web:
                             try: web.mic.sendall(body)
                             except OSError: web.mic = None
                 elif self.path == "/cmd":
-                    web.on_cmd(body.decode("utf-8", "replace").strip())
+                    c = body.decode("utf-8", "replace").strip()
+                    if c.startswith("sound "): web.log("browser " + re.sub(r"[^\w .,()-]", "", c)[:160])
+                    else: web.on_cmd(c)
                 elif self.path == "/snap" and web.want_snap:         # (a picture nobody asked for is never saved)
                     web.want_snap = False
                     f = os.path.join(HERE, "out", "face", f"snap-{time.time():.3f}.jpg")

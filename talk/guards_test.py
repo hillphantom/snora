@@ -1,6 +1,6 @@
 """Checks her two code guards without a brain: no filler openers, and no made-up looks without a camera picture.
   python guards_test.py [folder with brain test results: replays every saved answer through her sentence splitter]"""
-import glob, json, os, sys
+import glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parts
 
@@ -41,6 +41,33 @@ for q in ["Look at logs. She got something wrong. Can you tell me why?", "Show m
     check("camera: " + q, parts.wants_look(q), False)
 
 import memory
+import numbers_aloud
+import web, settings
+for gb, have, want in [(12, (), "snora-small"), (16, (), "snora-7b"), (16, ("snora-medium",), "snora-medium"), (16, ("snora-medium", "snora-7b"), "snora-7b"), (24, (), "snora-medium"), (32, (), "snora-medium")]: check(f"brain for {gb} GB {have}", web.brain_for_card(gb, have), want)
+for c in web.CATALOG: check("catalog " + c["name"], (c["name"] in web.TESTED, c["name"] in parts.NAMES, settings.uncensored(c["name"]) == c["uncensored"]), (True, True, True))
+for t, want in {'Yellowstone was founded in 1872.': 'Yellowstone was founded in eighteen seventy-two.', 'about 165 million years': 'about one hundred sixty-five million years', 'in the 1980s': 'in the nineteen eighties', 'the late 80s': 'the late eighties', 'in 1905 or 2005 or 2026': 'in nineteen oh five or two thousand five or twenty twenty-six', '14,410 feet': 'fourteen thousand four hundred ten feet', '3500 miles': 'thirty-five hundred miles', '3.5 GB': 'three point five GB', '$5.99 or $3 million': 'five dollars ninety-nine or three million dollars', '50% off': 'fifty percent off', 'at 5:30 pm': 'at five thirty pm', '1939-1945': 'nineteen thirty-nine to nineteen forty-five', 'the 21st and 20th': 'the twenty-first and twentieth', 'a 3D printer': 'a three D printer', '70°F': 'seventy degrees Fahrenheit', 'the B60': 'the B sixty', '1900 and 2000': 'nineteen hundred and two thousand', 'It was 1989, then 90.': 'It was nineteen eighty-nine, then ninety.', 'No numbers here.': 'No numbers here.'}.items(): check(f"aloud: {t}", numbers_aloud.aloud(t), want)
+for h, peak, want in [("Okay.", 0.01, True), ("Thank you.", 0.02, True), ("Okay.", 0.09, False), ("Hey Snora", 0.01, False), ("Turn the camera off", 0.01, False)]: check(f"noise: {h} {peak}", parts.just_noise(h, peak), want)
+check("no nap jokes in her instructions", bool(re.search(r"\bnap\b|wak(e|ing) up|woke|Zzz", parts.persona() + open(os.path.join(parts.HERE, "onboarding.py"), encoding="utf-8").read(), re.I)), False)
+real = parts.brain
+for b, want in [("snora-small", 0.8), ("snora-small:latest", 0.8), ("snora-medium", 0.8), ("Qwen 3.5 9B", 0.8), ("Gemma 4 E4B uncensored", 0.8), ("snora-medium-uncensored", 0.3), ("snora-medium-uncensored:latest", 0.3), ("Qwen 3.5 9B uncensored", 0.3)]:
+    parts.brain = lambda b=b: b
+    check("tuning: " + b, (parts.tuning().get("temperature", 0.8), parts.FACTS in parts.persona()), (want, want == 0.3))
+old, pieces = parts._think, ["Tnem Square?", "Did you mean Times Square in New York,", "or some other place?", "It was a chaotic scene."]
+parts._think = lambda *a: iter(pieces)
+parts.brain = lambda: "snora-medium-uncensored"; check("stops after asking back", list(parts.think([], "")), pieces[:3])
+parts.brain = lambda: "snora-small"; check("other brains unchanged", list(parts.think([], "")), pieces)
+parts._think = old; parts.brain = real
+old, tries = parts._stream, iter([["Zzz... "] * 100, ["Here's a story. ", "A lighthouse blinked twice."]])
+parts._stream = lambda *a: iter(next(tries)); check("stuck on Zzz: asks again", " ".join(parts.think([{"role": "user", "content": "x"}], "")), "Here's a story. A lighthouse blinked twice.")
+tries = iter([[""], ["Here I am. ", "Ask away."]]); parts._stream = lambda *a: iter(next(tries))
+check("empty answer: asks again", " ".join(parts.think([{"role": "user", "content": "x"}], "")), "Here I am. Ask away.")
+parts._stream = lambda *a: iter([""]); check("always empty: says so", list(parts.think([{"role": "user", "content": "x"}], "")), ["Sorry, I lost that one. Say it again?"])
+long = "It is a fascinating place that acts like its own country in every way that counts, with its own language, culture, and even a president of its own. "
+for words, want in [(16, 2), (40, 1)]:
+    keep, parts.COMMA_WORDS = parts.COMMA_WORDS, words
+    parts._stream = lambda *a: iter(["You caught me there, Sam. ", "Here is the short answer for you. ", *re.findall(r"\S+\s", long)]); got = list(parts.think([{"role": "user", "content": "x"}], ""))
+    check(f"comma cut at {words} words", len(got) - 2, want); parts.COMMA_WORDS = keep
+parts._stream = old
 for t in ["Oh no, not right now", "I don't want to", "maybe another time", "I'd rather not say", "no that's all", "let's skip that", "I'm good thanks", "can we do this later", "nothing really", "ask me later okay"]:
     check("not a fact: " + t, memory.says_nothing(t), True)
 for t in ["I have two cats", "three Australian Shepherds named Colt, West, and Blue", "I hate mushrooms", "my birthday is May 3rd", "I'm a nurse", "I live in Ohio", "I don't eat meat", "no sugar in my coffee", "I never drink"]:

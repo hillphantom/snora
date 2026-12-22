@@ -15,10 +15,10 @@ Snora needs an **NVIDIA graphics card**. How well she runs depends on its memory
 
 | Your card | What you get |
 |---|---|
-| **Under 12 GB** | Not supported yet (a lighter version is on the list below). |
+| **Under 12 GB** | Not supported. |
 | **12 GB** (e.g. RTX 3060 12 GB) | **Works, but it's the bare minimum.** See the warning below. |
-| **16 GB and up** (recommended) | A smarter brain (9B) that follows the conversation and your memories much better. |
-| **24 GB and up** | Bigger and smarter brains are coming later. |
+| **16 GB** (recommended) | Starts with a 7B-size brain, the safe fit. A 9B is an optional download, but it's tight on 16 GB. |
+| **24 GB and up** | Starts with the 9B brain. An uncensored 12B, the best in my tests, is an optional download. |
 
 **Which brain is good at what, and where is it weak?** See [what I found testing them](MODELS.md).
 
@@ -37,7 +37,7 @@ To give her every bit of room on 12 GB:
 - **Close other GPU-heavy programs:** games, other AI tools, video editors.
 - Keep her browser tab to one window; the browser uses some graphics memory too.
 
-> **16 GB and 32 GB cards haven't been tested yet, but should work.** I built and tested Snora on a 12 GB card. Bigger cards get the bigger brain automatically. If you get Snora running (or it doesn't run), on any card, please [send a test report](../../issues/new/choose). It helps a lot.
+> **16 GB and 32 GB cards haven't been tested yet, but should work.** I built and tested Snora on a 12 GB card. Bigger cards get a bigger brain automatically. I don't have a 16 GB card to test on: I believe the 9B fits, but to be safe, use the 7B. The 7B and 12B brains have only had their full test on a 24 GB Intel card, not yet on NVIDIA with her face and voice. If you get Snora running (or it doesn't run), on any card, please [send a test report](../../issues/new/choose). It helps a lot.
 
 ---
 
@@ -77,7 +77,7 @@ Later starts take a few minutes while she loads.
 
 ## Meeting her
 
-The first time you talk, she wakes up from her nap and asks you a few quick questions: what to call you, how you like her (gentle to savage, short or chatty), and anything she should know about you. Say **"skip"** to skip it. You can run it again later from Settings.
+The first time you talk, she says hi and asks you a few quick questions: what to call you, how you like her (gentle to savage, short or chatty), and anything she should know about you. Say **"skip"** to skip it. You can run it again later from Settings.
 
 ## Talking with her
 
@@ -108,12 +108,11 @@ Click the gear (or press `,`):
 Snora is a work in progress. Coming up:
 
 - **Your own avatar:** use your own face or character, or make a new one.
-- **Bigger brains** for 24 GB and 32 GB+ cards (RTX 4090, 5090).
-- **More uncensored brains.**
+- **A standard 12B brain** for 24 GB and 32 GB+ cards (RTX 4090, 5090).
+- **An installer for Intel cards.**
 - **Testing more brains:** I'll keep trying other models as Snora gets refined, and add the ones that work well.
 - **Smoother, higher-quality face** on bigger cards.
 - **Automatic memory** (off by default) for the bigger brains.
-- **A lighter version for 8 GB cards.**
 - Clearer progress in her window during the first start.
 
 ## Problems?
@@ -137,4 +136,4 @@ She's built on these open projects, each under its own licence. Please check the
 - **Face:** [MuseTalk](https://github.com/TMElyralab/MuseTalk) by Tencent Music Entertainment (code MIT; its model weights have their own terms).
 - **Voice:** [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) by k2-fsa (Apache-2.0).
 - **Ears:** [faster-whisper](https://github.com/SYSTRAN/faster-whisper) with OpenAI's Whisper models (MIT).
-- **Brain:** [Ollama](https://ollama.com) (MIT) running [Qwen 3.5](https://ollama.com/library/qwen3.5) models (see the model page for its licence).
+- **Brain:** [Ollama](https://ollama.com) (MIT) running Qwen 3.5 and Gemma 4 models. Each has its own licence: see [where they come from](MODELS.md#where-they-come-from).

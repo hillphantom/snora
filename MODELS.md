@@ -11,9 +11,11 @@ Snora can run on different AI models ("brains"). This page shows what I found, g
 | **Qwen 3.5 4B** | 12 GB | 41 of 44 | ❌ No | ✅ **In Snora** |
 | **Qwen 3.5 9B** | 16 GB and up | 39 of 44 | ❌ No | ✅ **In Snora** |
 | **Qwen 3.5 9B uncensored** | 16 GB and up | 41 of 44 | ⚠️ Partly | ✅ **In Snora** (optional) |
-| **Gemma 4 E4B** (7B size) | 16 GB and up | 43 of 44 | ⚠️ Partly | 🔜 Picked, coming to Snora |
-| **Gemma 4 E4B uncensored** (7B size) | 16 GB and up | 42 of 44 | ✅ Mostly | 🔜 Picked, coming to Snora |
-| **Gemma 4 12B uncensored** | 24 GB and up | 44 of 44 | ✅ Yes | 🔜 Picked, coming to Snora |
+| **Gemma 4 E4B** (7B size) | 16 GB and up | 43 of 44 | ⚠️ Partly | 🆕 **In Snora** (new) |
+| **Gemma 4 E4B uncensored** (7B size) | 16 GB and up | 42 of 44 | ✅ Mostly | 🆕 **In Snora** (new) |
+| **Gemma 4 12B uncensored** | 24 GB and up | 44 of 44 | ✅ Yes | 🆕 **In Snora** (new) |
+
+**Which one do you start with?** 12 GB cards get the Qwen 3.5 4B, 16 GB cards the Gemma 4 E4B, and 24 GB and up the Qwen 3.5 9B. The rest are optional downloads in Settings > Models. Uncensored brains need a 16 GB card or bigger and an 18+ confirmation.
 
 The everyday scores are close together, so don't read much into a few points. The bigger differences are in the next table.
 
@@ -74,7 +76,7 @@ Some models dodge certain topics or repeat a government's position. To see which
 ## Not tested yet
 
 - Any brain on a 16 GB or 32 GB card.
-- The Gemma brains on an NVIDIA card.
+- The Gemma brains on an NVIDIA card **together with her face and voice**. On my RTX 3060 they load, answer and see pictures in Ollama, but that card is too small for the rest.
 - A standard (not uncensored) 12B. I haven't picked one yet.
 
 ## Where they come from

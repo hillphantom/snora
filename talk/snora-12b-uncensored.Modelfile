@@ -1,0 +1,2 @@
+FROM hf.co/HauhauCS/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced:Q4_K_M
+PARAMETER num_ctx 8192

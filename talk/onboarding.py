@@ -1,5 +1,5 @@
 """Her first meeting with someone (about a minute, by voice, skippable with "skip"):
-  1. she wakes up (nap joke), says who she is, asks what to call them
+  1. she says hi and who she is, asks what to call them
   2. how they like her: gentle / friendly / cheeky / sassy / savage, short or chatty  -> sets Settings
   3. anything they want her to know about them                                     -> saved as a memory
   4. tips: change anything by telling her or in Settings; "take a look" for the camera
@@ -48,7 +48,7 @@ def handle(heard):
         return "[Setup: they skipped the rest of setup. Say that's fine in a few words, and that they can change things any time in Settings.]"
     if s == 0:
         set_step(1)
-        return ("[Setup, first meeting: you just woke up for the very first time. In two short sentences: a quick nap joke, "
+        return ("[Setup, first meeting: you're meeting them for the first time. In two short sentences: say hi, "
                 "that you're Snora and everything they say stays on their own computer. Then ask what you should call them. Nothing else.]")
     if s in (1, "1b"):
         m = memory.NAME.search(heard) or NAME_ONLY.search(FILLER.sub("", heard))

@@ -1,0 +1,2 @@
+FROM hf.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive:Q4_K_M
+PARAMETER num_ctx 8192

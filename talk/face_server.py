@@ -281,6 +281,7 @@ def render(path, conn, gen=0):
         todo.put(list(zip(idx, recon)))
     todo.put(None); bt.join()
     item["finished"] = True
+    if conn: send(conn, "drawn " + path)              # (the talk loop may be holding the next voice for this)
     if n >= 24:                                       # learn this card's speed (a little careful: the slower of new and old counts more)
         got_r = n / max(time.time() - item["t0"], 1e-3); old = RATE.get(step, got_r)
         RATE[step] = min(old, got_r) * 0.6 + max(old, got_r) * 0.4
@@ -298,7 +299,7 @@ def renderer():
             render(path, conn, gen)
         except Exception as e:
             log("render failed:", repr(e)[:200])
-            if gen == ui["gen"]: send(conn, "done " + path)
+            if gen == ui["gen"]: send(conn, "drawn " + path); send(conn, "done " + path)
             if REMOTE:                                # reconnect to the remote face next time
                 try: _remote["sock"].close()
                 except Exception: pass
@@ -443,6 +444,7 @@ while True:
     if playing:
         i = int((now - playing["t_play"]) * FPS)
         if i >= playing["n"]:
+            log(f"finished {os.path.basename(playing['path'])}: mouth stood still {playing.get('held', 0) / FPS:.1f}s waiting for pictures")
             send(playing["conn"], "done " + playing["path"])
             with lock: clock["cursor"] = (playing["start"] + playing["n"]) % N
             try: os.unlink(playing["pcm"])
@@ -452,6 +454,7 @@ while True:
             img = idle[clock["cursor"]]
         else:
             out = playing["out"]
+            if i >= len(out): playing["held"] = playing.get("held", 0) + 1     # her mouth ran out of drawn pictures (logged below)
             img = out[min(i, len(out) - 1)]          # if rendering falls behind, hold the last frame
     else:
         with lock:
