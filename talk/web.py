@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HOST = os.environ.get("SNORA_WEB_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SNORA_WEB_PORT", "47820"))
 MIC_PORT = 47801
-TESTED = {"snora-small", "snora-medium", "snora-medium-uncensored", "snora-7b", "snora-7b-uncensored", "snora-12b-uncensored",   # brains tried with Snora live (2026-12); the rest show "untested"
+TESTED = {"snora-small", "snora-medium", "snora-medium-uncensored", "snora-7b", "snora-7b-uncensored", "snora-12b", "snora-12b-uncensored",   # brains tried with Snora live (2026-12); the rest show "untested"
           "qwen3.5:4b", "qwen3.5:9b", "huihui_ai/qwen3.5-abliterated:9b"}  # (the same brains without her settings)
 # Snora's own brains: listed in Settings even before they're downloaded. "Download" fetches the brain from ollama.com
 # or huggingface.co and sets it up with her settings (= the matching .Modelfile). est4k / per_token: graphics memory in GB, from this PC.
@@ -31,16 +31,19 @@ CATALOG = [
      "est4k": 6.8, "per_token": 4.07e-5, "ctx": 8192, "uncensored": False},
     {"name": "snora-medium-uncensored", "from": "huihui_ai/qwen3.5-abliterated:9b", "label": "Qwen 3.5 9B uncensored · tight on 16 GB, fine on 24 GB", "params": 9.7, "gb": 6.1,
      "est4k": 6.9, "per_token": 1.55e-4, "ctx": 8192, "uncensored": True},
+    {"name": "snora-12b", "from": "gemma4:12b", "label": "Gemma 4 12B · for 24 GB cards and up", "params": 11.9, "gb": 7.5,
+     "est4k": 8.7, "per_token": 2.0e-5, "ctx": 8192, "uncensored": False, "penalty": 0},
     {"name": "snora-12b-uncensored", "from": "hf.co/HauhauCS/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced:Q4_K_M", "label": "Gemma 4 12B uncensored · for 24 GB cards and up", "params": 11.9, "gb": 7.0,
      "est4k": 8.6, "per_token": 2.0e-5, "ctx": 8192, "uncensored": True, "penalty": 0},
 ]
 
 
 def brain_for_card(gb, have=()):
-    """Her normal brain for a card. 16 GB: the 7B (the 9B is a tight fit there), unless the 9B is already here from an
-    earlier version: an update never swaps her brain or downloads another one by itself."""
+    """Her normal brain for a card. 16 GB: the 7B (the 9B is a tight fit there), 24 GB and up: the 12B. Unless the 9B is
+    already here from an earlier version: an update never swaps her brain or downloads another one by itself."""
     if gb < 15.5: return "snora-small"
-    return "snora-medium" if gb >= 23.5 or ("snora-medium" in have and "snora-7b" not in have) else "snora-7b"
+    pick = "snora-12b" if gb >= 23.5 else "snora-7b"
+    return "snora-medium" if "snora-medium" in have and pick not in have else pick
 
 
 class Web:
@@ -140,8 +143,10 @@ class Web:
                 try: sh = self._show(m["name"], m.get("digest"))
                 except Exception: continue
                 if not sh["params"]: continue                                  # (not a chat brain, e.g. embeddings)
-                base = loaded[m["name"]]["size_vram"] / 2**30 if m["name"] in loaded else m["size"] / 2**30 * 1.12
-                at = loaded[m["name"]].get("context_length", 4096) if m["name"] in loaded else 4096
+                now = loaded.get(m["name"])
+                if now and now.get("size", 0) < 0.4 * m["size"]: now = None    # Ollama says 1.3 GB for a 7.5 GB Gemma 12B (really about 9)
+                base = now["size_vram"] / 2**30 if now else m["size"] / 2**30 * 1.12
+                at = now.get("context_length", 4096) if now else 4096
                 est = {c: round(base + (c - at) * sh["per_token"] / 2**30, 1) for c in settings.CTX_STOPS}
                 unc, big = settings.uncensored(m["name"]), sh["params"] >= 8e9
                 why = ("Uncensored brains need a 16 GB card or bigger" if unc and card["gb"] < 15.5 else

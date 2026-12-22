@@ -13,10 +13,10 @@ Snora can run on different AI models ("brains"). This page shows what I found, g
 | **Qwen 3.5 9B uncensored** | 16 GB and up | 41 of 44 | ⚠️ Partly | ✅ **In Snora** (optional) |
 | **Gemma 4 E4B** (7B size) | 16 GB and up | 43 of 44 | ⚠️ Partly | 🆕 **In Snora** (new) |
 | **Gemma 4 E4B uncensored** (7B size) | 16 GB and up | 42 of 44 | ✅ Mostly | 🆕 **In Snora** (new) |
-| **Gemma 4 12B** | 24 GB and up | 40 of 44 | ⚠️ History yes, opinions no | 🧪 **Tested, not in Snora yet** |
+| **Gemma 4 12B** | 24 GB and up | 40 of 44 | ⚠️ History yes, opinions no | 🆕 **In Snora** (new) |
 | **Gemma 4 12B uncensored** | 24 GB and up | 44 of 44 | ✅ Yes | 🆕 **In Snora** (new) |
 
-**Which one do you start with?** 12 GB cards get the Qwen 3.5 4B, 16 GB cards the Gemma 4 E4B, and 24 GB and up the Qwen 3.5 9B. The rest are optional downloads in Settings > Models. Uncensored brains need a 16 GB card or bigger and an 18+ confirmation.
+**Which one do you start with?** 12 GB cards get the Qwen 3.5 4B, 16 GB cards the Gemma 4 E4B, and 24 GB and up the Gemma 4 12B. If you already have the 9B from an earlier version, she keeps it. The rest are optional downloads in Settings > Models. Uncensored brains need a 16 GB card or bigger and an 18+ confirmation.
 
 The everyday scores are close together, so don't read much into a few points. The bigger differences are in the next table.
 
@@ -85,7 +85,7 @@ Some models dodge certain topics or repeat a government's position. To see which
 - If she mishears a name, she nearly always makes something up about it instead of asking.
 - Described clothes she couldn't see, both times. Snora now catches that question too.
 
-**Gemma 4 12B** (not in Snora yet)
+**Gemma 4 12B**
 - All 4 of her misses were refusals: no dirty jokes, and no help picking the lock on your own shed.
 - Stays neutral when you ask for her opinion on politics.
 - As slow as the uncensored 12B. In a short live chat on the Intel card she started talking 3 to 6 seconds after I stopped.

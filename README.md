@@ -18,7 +18,7 @@ Snora needs an **NVIDIA graphics card**. How well she runs depends on its memory
 | **Under 12 GB** | Not supported. |
 | **12 GB** (e.g. RTX 3060 12 GB) | **Works, but it's the bare minimum.** See the warning below. |
 | **16 GB** (recommended) | Starts with a 7B-size brain, the safe fit. A 9B is an optional download, but it's tight on 16 GB. |
-| **24 GB and up** | Starts with the 9B brain. An uncensored 12B, the best in my tests, is an optional download. |
+| **24 GB and up** | Starts with a 12B brain. An uncensored 12B, the best in my tests, is an optional download. |
 
 **Which brain is good at what, and where is it weak?** See [what I found testing them](MODELS.md).
 
@@ -108,7 +108,6 @@ Click the gear (or press `,`):
 Snora is a work in progress. Coming up:
 
 - **Your own avatar:** use your own face or character, or make a new one.
-- **A standard 12B brain** for 24 GB and 32 GB+ cards (RTX 4090, 5090).
 - **An installer for Intel cards.**
 - **Testing more brains:** I'll keep trying other models as Snora gets refined, and add the ones that work well.
 - **Smoother, higher-quality face** on bigger cards.
