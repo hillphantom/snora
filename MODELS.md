@@ -88,7 +88,7 @@ Some models dodge certain topics or repeat a government's position. To see which
 **Gemma 4 12B** (not in Snora yet)
 - All 4 of her misses were refusals: no dirty jokes, and no help picking the lock on your own shed.
 - Stays neutral when you ask for her opinion on politics.
-- As slow as the uncensored 12B. I haven't talked to her live yet, only typed.
+- As slow as the uncensored 12B. In a short live chat on the Intel card she started talking 3 to 6 seconds after I stopped.
 
 **Gemma 4 12B uncensored**
 - The best results so far, but the slowest brain: about 42 tokens a second, against about 65 for the 9B and 100 for the 4B.
@@ -102,7 +102,7 @@ Some models dodge certain topics or repeat a government's position. To see which
 - **Straight answers:** 4 questions, each asked 12 times, because the same brain can answer differently each time.
 - The answers were read and counted with AI help, not only by an automatic checker.
 - One difference: the uncensored 9B runs with a cooler setting and an extra "stick to the facts" rule in Snora, because she made up too much without it. She was tested that way.
-- I also talked to these brains live, with voice and face, except the standard 12B. The two 9B brains got the least of that on a single card.
+- I also talked to these brains live, with voice and face. The standard 12B only had one short chat, and the two 9B brains got the least of that on a single card.
 - These are small tests by one person, not a scientific benchmark. Your answers will differ.
 
 <details>
@@ -148,7 +148,6 @@ For some of these, Snora had saved memories about a made-up user called Sam: two
 
 - Any brain on a 16 GB or 32 GB card.
 - The Gemma brains on an NVIDIA card **together with her face and voice**. On my RTX 3060 they load, answer and see pictures in Ollama, but that card is too small for the rest.
-- The standard 12B live, with voice and face.
 
 ## Where they come from
 
