@@ -1,0 +1,63 @@
+# Snora in Docker: brain (Ollama), voice (OmniVoice), face (MuseTalk + ears + talk loop + her web window).
+# Her window: http://127.0.0.1:47820 . Everything only on this PC.
+#   docker compose up -d   (in this folder)
+# Ports are only open on this PC (127.0.0.1).
+name: snora
+services:
+  brain:
+    image: ollama/ollama:latest
+    ports: ["127.0.0.1:11500:11434"]
+    volumes: ["brain-models:/root/.ollama"]
+    environment: [OLLAMA_KEEP_ALIVE=30m]
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+  voice:
+    build: ./voice
+    ports: ["127.0.0.1:47911:47910"]
+    # her voice model (OmniVoice, ~3 GB) downloads into the voice-models volume on first start
+    volumes: ["voice-models:/models", "../talk:/app:ro", "locks:/locks"]
+    environment: [HF_HOME=/models, SNORA_VOICE_HOST=0.0.0.0, SNORA_GPU_LOCK=1, SNORA_LOCK_DIR=/locks]
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+  face:
+    build: ./face
+    depends_on: [brain, voice]
+    ports: ["127.0.0.1:47820:47820"]
+    # first start downloads MuseTalk's models (~3.7 GB) and her ears (Whisper small.en, ~0.5 GB) into face-models
+    volumes:
+      - "../talk:/app"
+      - "../face/snora:/face:ro"
+      - "face-models:/musetalk/models"
+      - "snora-data:/data"
+      - "locks:/locks"
+    environment:
+      - PYTHONUTF8=1
+      - SNORA_WEB=1
+      - SNORA_WEB_HOST=0.0.0.0
+      - SNORA_WEB_OPEN=0
+      - SNORA_TALK=1
+      - SNORA_TALK_PY=python
+      - SNORA_FACE=/face
+      - HF_HOME=/musetalk/models/hf
+      - SNORA_EARS=cpu
+      - SNORA_DATA=/data
+      - SNORA_BRAIN=http://brain:11434/v1
+      - SNORA_VOICE=http://voice:47910
+      - SNORA_GPU_LOCK=1
+      - SNORA_LOCK_DIR=/locks
+      - SNORA_FACE_STEP=${SNORA_FACE_STEP:-}   # empty: face quality from Settings, else picked from the card
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+volumes:
+  face-models:
+  voice-models:
+  locks:
+  snora-data:
+  brain-models:
+    name: snora_brain-models

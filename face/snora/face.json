@@ -1,0 +1,10 @@
+{
+ "name": "Snora",
+ "avatar_id": "snora_talk_v4",
+ "frames": 500,
+ "idle_frames": 300,
+ "fps": 25,
+ "bbox_shift": 0,
+ "version": "v15",
+ "made_with": "MuseTalk 1.5 avatar prep (DWPose landmarks, BiSeNet jaw masks); frames play forwards then backwards"
+}

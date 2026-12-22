@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snora settings</title>
+<style>
+  :root { --bg: #17171b; --panel: #1e1e23; --line: rgba(255,255,255,.09); --txt: #f2f2f4; --dim: #a6a6ae; --mute: #75757e;
+          --acc: #c98b3a; --ok: #3fb37f; --warn: #e0a84a; --bad: #d9534f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+  .wrap { display: grid; grid-template-columns: 200px minmax(0, 1fr); height: 100%; }
+  nav { background: var(--panel); border-right: 1px solid var(--line); padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  nav h1 { font-size: 15px; font-weight: 600; margin: 4px 10px 14px; }
+  nav a { display: block; padding: 9px 12px; border-radius: 9px; color: var(--dim); text-decoration: none; cursor: pointer; }
+  nav a:hover { background: rgba(255,255,255,.05); }
+  nav a.on { background: rgba(255,255,255,.09); color: var(--txt); }
+  nav .foot { margin-top: auto; padding: 10px 12px; font-size: 12px; color: var(--mute); }
+  main { overflow-y: auto; padding: 26px 34px 60px; }
+  section { display: none; max-width: 720px; }
+  section.on { display: block; }
+  h2 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--dim); font-size: 13px; margin-bottom: 10px; }
+  .row { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+  .l { font-weight: 500; }
+  .v { color: var(--dim); font-size: 13px; text-align: right; }
+  .hint { color: var(--dim); font-size: 13px; margin-top: 6px; }
+  .quote { color: var(--dim); font-size: 13px; font-style: italic; margin-top: 8px; }
+  input[type=range] { width: 100%; accent-color: var(--acc); }
+  .ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--mute); margin-top: 3px; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; margin-left: 6px; font-weight: 400; white-space: nowrap; }
+  .tag.ok { background: rgba(63,179,127,.16); color: #7fd6ab; }
+  .tag.warn { background: rgba(224,168,74,.16); color: #f0c27a; }
+  .tag.bad { background: rgba(217,83,79,.18); color: #f19a97; }
+  .tag.plain { background: rgba(255,255,255,.08); color: var(--dim); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: transparent; padding: 7px 16px; }
+  .seg button.on { background: rgba(255,255,255,.12); color: var(--txt); }
+  button { font: inherit; font-size: 13px; color: var(--txt); background: rgba(255,255,255,.07); border: 1px solid var(--line);
+           border-radius: 9px; padding: 7px 14px; cursor: pointer; }
+  button:hover { background: rgba(255,255,255,.13); }
+  button.pri { background: var(--acc); color: #1b1205; border-color: var(--acc); }
+  button.danger { color: #f19a97; border-color: rgba(217,83,79,.45); }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type=text], select { font: inherit; font-size: 13px; color: var(--txt); background: rgba(255,255,255,.06); border: 1px solid var(--line);
+           border-radius: 9px; padding: 7px 10px; }
+  select option { background: #222; }
+  .line { display: flex; gap: 8px; align-items: center; }
+  .line input[type=text] { flex: 1; }
+  .list { margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  .item:last-child { border-bottom: 0; }
+  .item .t { flex: 1; min-width: 0; }
+  .item .d { color: var(--mute); font-size: 12px; }
+  .item.cur { background: rgba(201,139,58,.08); }
+  .item.off .t { color: var(--mute); }
+  .x { background: transparent; border: 0; color: var(--mute); padding: 4px 8px; }
+  .x:hover { color: #f19a97; background: transparent; }
+  .item .t.edit { cursor: text; border-radius: 6px; padding: 2px 6px; margin: -2px -6px; }
+  .item .t.edit:hover { background: rgba(255,255,255,.05); }
+  .item input.t { flex: 1; }
+  .empty { padding: 14px 12px; color: var(--mute); }
+  .err { background: rgba(217,83,79,.14); color: #f19a97; padding: 10px 12px; border-radius: 9px; margin: 10px 0; }
+  .note { background: rgba(255,255,255,.04); border: 1px solid var(--line); padding: 10px 12px; border-radius: 9px; color: var(--dim); font-size: 13px; margin-top: 10px; }
+  .switch { display: flex; align-items: center; gap: 10px; }
+  .bar { height: 6px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .bar div { height: 100%; background: var(--acc); }
+  dialog { background: var(--panel); color: var(--txt); border: 1px solid var(--line); border-radius: 14px; padding: 22px; max-width: 420px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog p { margin: 0 0 16px; color: var(--dim); }
+  dialog .btns { display: flex; justify-content: flex-end; gap: 8px; }
+  #saved { position: fixed; top: 14px; right: 18px; font-size: 12px; color: var(--ok); opacity: 0; transition: opacity .3s; }
+  #close { position: fixed; top: 12px; right: 14px; }
+  #saved.show { opacity: 1; right: 90px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <h1>Settings</h1>
+    <a data-p="snora" class="on">Snora</a>
+    <a data-p="memory">Memory</a>
+    <a data-p="models">Models</a>
+    <a data-p="devices">Camera and mic</a>
+    <a data-p="privacy">Privacy</a>
+    <a data-p="general">General</a>
+    <div class="foot" id="cardFoot"></div>
+  </nav>
+  <main>
+    <div id="err"></div>
+
+    <section id="snora" class="on">
+      <h2>Snora</h2>
+      <div class="sub" id="snoraSub"></div>
+      <div class="row">
+        <div class="top"><span class="l">Attitude</span><span class="v" id="attV"></span></div>
+        <input type="range" id="att" min="0" max="4" step="1" aria-label="Attitude">
+        <div class="ticks"><span>Gentle</span><span>Friendly</span><span>Cheeky</span><span>Sassy</span><span>Savage</span></div>
+        <div class="quote" id="attQ"></div>
+        <div class="hint" id="attH"></div>
+      </div>
+      <div class="row">
+        <div class="top"><span class="l">Answer length</span></div>
+        <div class="seg" id="len"><button data-v="short">Short</button><button data-v="normal">Normal</button><button data-v="chatty">Chatty</button></div>
+        <div class="hint" id="lenH"></div>
+      </div>
+      <div class="row">
+        <div class="top"><span class="l">Face quality</span><span class="v" id="faceV"></span></div>
+        <div class="seg" id="face"><button data-v="light">Light</button><button data-v="full">Full</button><button data-v="best">Best</button></div>
+        <div class="hint" id="faceH"></div>
+      </div>
+      <div class="row">
+        <div class="top"><span class="l">Conversation window <span id="ctxTag"></span></span><span class="v" id="ctxV"></span></div>
+        <input type="range" id="ctx" min="0" max="5" step="1" aria-label="Conversation window">
+        <div class="ticks"><span>4k</span><span>8k</span><span>16k</span><span>32k</span><span>64k</span><span>128k</span></div>
+        <div class="hint">How much of your conversation, her memories and pictures her brain can hold at once. Bigger needs more graphics memory; changing it reloads her brain (10 to 30 seconds).</div>
+      </div>
+    </section>
+
+    <section id="memory">
+      <h2>Memory</h2>
+      <div class="sub">She only remembers what you tell her to: "remember that...", "call me...", "forget that", "forget everything". Kept only on this computer.</div>
+      <div class="row">
+        <div class="top"><span class="l">How much she keeps</span><span class="v" id="memV"></span></div>
+        <input type="range" id="mem" min="0" max="4" step="1" aria-label="Memory">
+        <div class="ticks"><span>Off</span><span>Light</span><span>Standard</span><span>Big</span><span>Unlimited</span></div>
+      </div>
+      <div class="row">
+        <div class="top"><span class="l">What she calls you</span></div>
+        <div class="line"><input type="text" id="name" placeholder="Not set: say &quot;call me ...&quot;"><button id="nameSave">Save</button></div>
+      </div>
+      <div class="row">
+        <div class="top"><span class="l">What she remembers</span><span class="v" id="factsV"></span></div>
+        <div class="line"><input type="text" id="addFact" placeholder="Add something for her to remember"><button id="addBtn">Add</button></div>
+        <div class="list" id="facts"></div>
+      </div>
+      <div class="row">
+        <div class="top"><span class="l">Automatic memory <span class="tag plain">coming later</span></span></div>
+        <div class="switch"><input type="checkbox" id="auto" disabled><label for="auto" id="autoL"></label></div>
+      </div>
+    </section>
+
+    <section id="models">
+      <h2>Models</h2>
+      <div class="sub">Her brain, voice, face and ears. Everything runs on this computer.</div>
+      <div class="row">
+        <div class="top"><span class="l">Brain</span><span class="v" id="brainV"></span></div>
+        <div class="list" id="brains"></div>
+        <div class="top" style="margin-top:14px"><span class="l">Get another brain</span></div>
+        <div class="line"><input type="text" id="pullName" placeholder="Ollama name, e.g. qwen3.5:9b"><button id="pullBtn">Download</button></div>
+        <div id="pulls"></div>
+        <div class="hint">Downloads come from ollama.com. Brain files are big (3 to 20 GB).</div>
+      </div>
+      <div class="row">
+        <div class="top"><span class="l">Voice</span><span class="v">OmniVoice · her own voice</span></div>
+        <div class="top"><span class="l">Face</span><span class="v">MuseTalk · Snora</span></div>
+        <div class="top"><span class="l">Ears</span><span class="v">Whisper small (English) · on the processor</span></div>
+        <div class="hint">More voices and faces come in a later version.</div>
+      </div>
+    </section>
+
+    <section id="devices">
+      <h2>Camera and mic</h2>
+      <div class="sub">Changes apply straight away.</div>
+      <div class="row">
+        <div class="top"><span class="l">Microphone</span></div>
+        <select id="micSel" style="width:100%"></select>
+        <div class="hint">Mute any time with the mic button on her window (or press M).</div>
+      </div>
+      <div class="row">
+        <div class="top"><span class="l">Camera</span></div>
+        <select id="camSel" style="width:100%"></select>
+        <div class="hint">The camera stays off. It turns on for one picture only when you ask her to look ("take a look", "what do you see"), then off again.</div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy</h2>
+      <div class="sub">Nothing you say or show her leaves this computer: no accounts, no cloud, no tracking.</div>
+      <div class="row">
+        <div class="top"><span class="l">Download my data</span><button id="export">Download</button></div>
+        <div class="hint">Her memories of you, what she calls you, and these settings, as one file.</div>
+      </div>
+      <div class="row">
+        <div class="top"><span class="l">Forget everything</span><button class="danger" id="wipe">Forget everything</button></div>
+        <div class="hint">Deletes everything she remembers about you. This can't be undone.</div>
+      </div>
+    </section>
+
+    <section id="general">
+      <h2>General</h2>
+      <div class="row">
+        <div class="top"><span class="l">Graphics card</span><span class="v" id="cardV"></span></div>
+        <div class="hint" id="cardH"></div>
+      </div>
+      <div class="row">
+        <div class="top"><span class="l">First-meeting setup</span><button id="setup">Run setup again</button></div>
+        <div class="hint">Next time you talk, she asks your name, how you like her, and anything she should know. Say "skip" to stop it.</div>
+      </div>
+      <div class="row">
+        <div class="top"><span class="l">Uncensored brains</span><span class="v" id="adultV"></span></div>
+        <div class="hint">Brains without the usual filters. They can swear and talk about adult topics. Only for adults, and only on cards with 16 GB or more.</div>
+        <div style="margin-top:10px" id="adultBox"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<button id="close">Close</button>
+<div id="saved">Saved</div>
+<dialog id="dlg"><p id="dlgT"></p><div class="btns"><button id="dlgNo">Cancel</button><button class="pri" id="dlgYes">OK</button></div></dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const ATT = ["gentle", "friendly", "cheeky", "sassy", "savage"], ATTN = ["Gentle", "Friendly", "Cheeky", "Sassy", "Savage"];
+const ATTQ = ['"Of course. Take your time, I\'m right here."', '"Sure thing! Happy to help with that."',
+  '"Oh, this again? Fine, I\'ll help. You owe me a nap."', '"Bold question. Lucky for you, I know the answer."',
+  '"Did you really just ask me that? Okay, buckle up."'];
+const LENH = { short: "One sentence, two at most.", normal: "One or two sentences; up to about five when you ask for more.", chatty: "Two to four sentences; up to about eight when you ask for more." };
+const MEMN = { off: "Off · remembers nothing between conversations", light: "Light · up to 25 things", standard: "Standard · up to 100 things", big: "Big · up to 500 things", unlimited: "Unlimited · keeps everything" };
+const FACEH = { light: "Her lips are drawn 8 times a second and blended in between. Fastest; made for 12 GB cards.",
+  full: "Every mouth picture is drawn (25 a second): sharper lips. On a 12 GB card she starts talking a few seconds later.",
+  best: "Every mouth picture, drawn well ahead of her voice. For 24 GB cards and up (RTX 4090, 5090)." };
+const FACEMIN = { light: 0, full: 0, best: 23.5 };
+const K = n => n >= 1024 ? (n / 1024) + "k" : n;
+let D = null, curBrain = null;
+
+function saved() { $("saved").classList.add("show"); setTimeout(() => $("saved").classList.remove("show"), 1200); }
+function ask(text, yes = "OK", danger = false) {
+  return new Promise(res => {
+    $("dlgT").textContent = text; $("dlgYes").textContent = yes; $("dlgYes").className = danger ? "danger" : "pri";
+    $("dlgYes").onclick = () => { $("dlg").close(); res(true); }; $("dlgNo").onclick = () => { $("dlg").close(); res(false); };
+    $("dlg").showModal();
+  });
+}
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json();
+  if (d.error && !d.settings) { $("err").innerHTML = ""; const e = document.createElement("div"); e.className = "err"; e.textContent = d.error; $("err").appendChild(e); return null; }
+  D = d; render(); return d;
+}
+const set = kw => api("/api/settings", kw).then(d => d && saved());
+
+// what each window size costs with the brain she uses now, against what this card has left for her brain
+function ctxFit(c) {
+  const b = curBrain; if (!b) return { cls: "plain", txt: "" };
+  const est = b.est[String(c)], spare = D.budget - est;
+  if (spare >= 0.5) return { cls: "ok", txt: "fits", est };
+  if (spare >= 0) return { cls: "warn", txt: "tight", est };
+  return { cls: "bad", txt: "too much for this card", est };
+}
+function recommended() {
+  let best = D.ctx_stops[0];
+  for (const c of D.ctx_stops) if (curBrain && D.budget - curBrain.est[String(c)] >= 0.5) best = c;
+  return best;
+}
+
+function render() {
+  const s = D.settings, m = D.memory;
+  $("err").innerHTML = D.error ? `<div class="err"></div>` : ""; if (D.error) $("err").firstChild.textContent = D.error;
+  curBrain = D.brains.find(b => b.current) || null;
+  $("cardFoot").textContent = D.card.name + " · " + D.card.gb + " GB";
+  $("snoraSub").textContent = (curBrain ? "Brain: " + curBrain.name.replace(":latest", "") + " · " : "") + D.card.name + " · " + D.card.gb + " GB";
+  if (D.reloading) $("snoraSub").textContent += " · " + D.reloading;
+
+  const ai = ATT.indexOf(s.attitude); $("att").value = ai; $("attV").textContent = ATTN[ai]; $("attQ").textContent = ATTQ[ai]; attHint(ai);
+  document.querySelectorAll("#len button").forEach(b => b.classList.toggle("on", b.dataset.v === s.length)); $("lenH").textContent = LENH[s.length];
+
+  const fq = s.face || D.face_auto;
+  document.querySelectorAll("#face button").forEach(b => {
+    b.classList.toggle("on", b.dataset.v === fq); b.disabled = D.card.gb < FACEMIN[b.dataset.v];
+    b.title = b.disabled ? "Needs a 24 GB card or bigger" : "";
+  });
+  $("faceV").textContent = (s.face ? "" : "Picked for your card · ") + fq[0].toUpperCase() + fq.slice(1);
+  $("faceH").textContent = FACEH[fq] + " Changes count from her next answer.";
+  const now = s.ctx || (curBrain && curBrain.ctx_now) || 4096, ci = Math.max(0, D.ctx_stops.indexOf(now));
+  if (document.activeElement !== $("ctx")) $("ctx").value = ci;
+  showCtx(D.ctx_stops[+$("ctx").value]);
+
+  const li = m.levels.indexOf(m.level); if (document.activeElement !== $("mem")) $("mem").value = li; $("memV").textContent = MEMN[m.level];
+  if (document.activeElement !== $("name")) $("name").value = m.name || "";
+  const keep = m.keep[m.level];
+  $("factsV").textContent = m.facts.length + (keep ? " of " + keep : "") + " saved";
+  $("facts").innerHTML = m.facts.length ? "" : `<div class="empty">Nothing yet. Say "remember that..." to her, or add something above.</div>`;
+  m.facts.forEach((f, i) => {
+    const el = document.createElement("div"); el.className = "item";
+    el.innerHTML = `<div class="t edit" title="Click to change it"></div><span class="d"></span><button class="x" title="Forget this">✕</button>`;
+    el.querySelector(".t").textContent = f.text; el.querySelector(".d").textContent = f.date;
+    el.querySelector(".t").onclick = () => {                     // click the words to change them: Enter saves, Esc cancels
+      const box = document.createElement("input"); box.type = "text"; box.className = "t"; box.value = f.text;
+      el.querySelector(".t").replaceWith(box); box.focus(); box.select();
+      let done = false;
+      const finish = keep => {
+        if (done) return; done = true;
+        if (keep && box.value.trim() !== f.text) api("/api/memory", { op: "edit", index: i, text: box.value }).then(saved); else render();
+      };
+      box.onkeydown = e => { if (e.key === "Enter") finish(true); else if (e.key === "Escape") { e.stopPropagation(); finish(false); } };
+      box.onblur = () => finish(true);
+    };
+    el.querySelector("button").onclick = () => api("/api/memory", { op: "delete", index: i }).then(saved);
+    $("facts").appendChild(el);
+  });
+  $("autoL").textContent = curBrain && curBrain.big ? "Save what you clearly say about yourself, without being told. Off by default."
+                                                    : "Only on 9B and bigger brains (small brains make up memories).";
+
+  $("brainV").textContent = curBrain ? curBrain.name.replace(":latest", "") : "";
+  $("brains").innerHTML = D.brains.length ? "" : `<div class="empty">No brains found.</div>`;
+  const order = b => b.current ? 0 : b.blocked ? 3 : b.tested ? 1 : 2;   // (her own brains not downloaded yet sit with the tested ones)   // hers, tested ones this card runs, other ones it runs, the rest
+  for (const b of [...D.brains].sort((x, y) => order(x) - order(y))) {
+    const el = document.createElement("div"); el.className = "item" + (b.current ? " cur" : "") + (b.blocked ? " off" : "");
+    el.innerHTML = `<div class="t"><div class="n"></div><div class="d"></div></div><span class="tags"></span><button class="use"></button><button class="x" title="Remove from this computer">✕</button>`;
+    el.querySelector(".n").textContent = b.name.replace(":latest", "");
+    el.querySelector(".d").textContent = (b.label ? b.label + " · " : "") + b.params + "B · " + b.gb + " GB" + (b.installed ? "" : " download") +
+      (b.vision ? "" : " · can't see pictures") + (b.blocked ? " · " + b.blocked : "");
+    const pull = (D.pulls || {})[b.name];
+    if (!b.installed) {                                         // one of hers, not on this computer yet: a Download button
+      const use = el.querySelector(".use"), rm = el.querySelector(".x");
+      rm.remove(); el.querySelector(".tags").innerHTML = (b.uncensored ? `<span class="tag warn">18+</span>` : "") + `<span class="tag ok">Tested with Snora</span>`;
+      const busy = pull && pull.status !== "done" && !pull.status.startsWith("failed");
+      use.textContent = busy ? (pull.pct ? pull.pct + "%" : "…") : "Download"; use.disabled = !!b.blocked || busy;
+      use.onclick = async () => {
+        if (b.uncensored && !s.adult) {
+          if (!await ask("This brain is uncensored: it can swear and talk about adult topics. Are you 18 or older?", "I'm 18 or older")) return;
+          await set({ adult: true });
+        }
+        if (!await ask(`Download ${b.name} (${b.gb} GB) from ollama.com and set it up for Snora?`, "Download")) return;
+        api("/api/brain/pull", { model: b.name });
+      };
+      $("brains").appendChild(el); continue;
+    }
+    const tags = el.querySelector(".tags");
+    if (b.uncensored) tags.innerHTML += `<span class="tag warn">18+</span>`;
+    tags.innerHTML += b.tested ? `<span class="tag ok">Tested with Snora</span>` : `<span class="tag plain">untested</span>`;
+    if (b.current) tags.innerHTML += `<span class="tag ok">in use</span>`;
+    const use = el.querySelector(".use"); use.textContent = b.current ? "Using" : "Use"; use.disabled = b.current || !!b.blocked;
+    use.onclick = async () => {
+      if (b.uncensored && !s.adult) {
+        if (!await ask("This brain is uncensored: it can swear and talk about adult topics. Are you 18 or older?", "I'm 18 or older")) return;
+        await set({ adult: true });
+      }
+      if (!b.vision && !await ask(b.name + " can't see pictures, so \"take a look\" won't work with it. Use it anyway?", "Use it")) return;
+      set({ brain: b.name });
+    };
+    const rm = el.querySelector(".x"); rm.disabled = b.current;
+    rm.onclick = async () => {
+      if (!await ask("Remove " + b.name + " from this computer? It frees up to " + b.gb + " GB (less if another brain shares its files). You'd have to download it again to use it.", "Remove", true)) return;
+      api("/api/brain/remove", { model: b.name });
+    };
+    $("brains").appendChild(el);
+  }
+  $("pulls").innerHTML = "";
+  for (const [n, p] of Object.entries(D.pulls || {})) {
+    const el = document.createElement("div"); el.className = "hint";
+    el.innerHTML = `<div></div><div class="bar"><div></div></div>`;
+    el.firstChild.textContent = n + ": " + p.status + (p.pct ? " · " + p.pct + "%" : "");
+    el.querySelector(".bar div").style.width = p.pct + "%"; $("pulls").appendChild(el);
+  }
+
+  $("cardV").textContent = D.card.name + " · " + D.card.gb + " GB";
+  $("cardH").textContent = D.one_card ? `Her face, voice and brain share this card. About ${D.budget} GB of it is left for her brain.`
+                                      : `About ${D.budget} GB of it is free for her brain.`;
+  const big = D.card.gb >= 15.5;
+  $("adultV").textContent = !big ? "Needs a 16 GB card" : s.adult ? "Allowed (you confirmed you're 18+)" : "Off";
+  $("adultBox").innerHTML = "";
+  if (big) {
+    const b = document.createElement("button"); b.textContent = s.adult ? "Turn off" : "I'm 18 or older: allow them";
+    b.onclick = () => set({ adult: !s.adult }); $("adultBox").appendChild(b);
+  }
+}
+function showCtx(c) {
+  const f = ctxFit(c), rec = recommended();
+  $("ctxV").textContent = K(c) + (f.est !== undefined ? " · about " + f.est + " GB for her brain · " + f.txt : "");
+  $("ctxTag").innerHTML = c === rec ? `<span class="tag ok">Recommended</span>` : f.cls === "bad" ? `<span class="tag bad">She'll get slow</span>` : "";
+}
+
+document.querySelectorAll("nav a").forEach(a => a.onclick = () => {
+  document.querySelectorAll("nav a").forEach(x => x.classList.toggle("on", x === a));
+  document.querySelectorAll("section").forEach(x => x.classList.toggle("on", x.id === a.dataset.p));
+  if (a.dataset.p === "devices") devices();
+});
+function attHint(i) {                                          // Savage on a normal brain: she roasts, but never swears
+  $("attH").textContent = ATT[i] === "savage" && !(curBrain && curBrain.uncensored)
+    ? "Your brain is the polite kind: she roasts you, but never swears." + (D.card.gb >= 15.5 ? " Switch to an uncensored brain (Models) for the full Savage." : " The full Savage needs an uncensored brain, on a 16 GB card or bigger.")
+    : "";
+}
+$("att").oninput = () => { const i = +$("att").value; $("attV").textContent = ATTN[i]; $("attQ").textContent = ATTQ[i]; attHint(i); };
+$("att").onchange = () => set({ attitude: ATT[+$("att").value] });
+document.querySelectorAll("#len button").forEach(b => b.onclick = () => set({ length: b.dataset.v }));
+document.querySelectorAll("#face button").forEach(b => b.onclick = () => set({ face: b.dataset.v }));
+$("ctx").oninput = () => showCtx(D.ctx_stops[+$("ctx").value]);
+$("ctx").onchange = async () => {
+  const c = D.ctx_stops[+$("ctx").value];
+  if (ctxFit(c).cls === "bad" && !await ask(`${K(c)} needs more graphics memory than this card has left. She'll get slow. Use it anyway?`, "Use it")) { render(); return; }
+  set({ ctx: c });
+};
+$("mem").oninput = () => $("memV").textContent = MEMN[D.memory.levels[+$("mem").value]];
+$("mem").onchange = () => api("/api/memory", { op: "level", level: D.memory.levels[+$("mem").value] }).then(saved);
+$("nameSave").onclick = () => api("/api/memory", { op: "name", name: $("name").value }).then(saved);
+$("addBtn").onclick = () => { const t = $("addFact").value.trim(); $("addFact").value = ""; if (t) api("/api/memory", { op: "add", text: t }).then(saved); };
+$("addFact").onkeydown = e => { if (e.key === "Enter") $("addBtn").click(); };
+$("pullBtn").onclick = async () => {
+  const n = $("pullName").value.trim(); if (!n) return;
+  if (!await ask(`Download ${n} from ollama.com? Brain files are often several GB.`, "Download")) return;
+  api("/api/brain/pull", { model: n }); $("pullName").value = "";
+};
+$("setup").onclick = () => api("/api/memory", { op: "setup" }).then(saved);
+$("export").onclick = () => { location.href = "/api/export"; };
+$("wipe").onclick = async () => {
+  if (await ask("Forget everything she remembers about you, including your name? This can't be undone.", "Forget everything", true))
+    api("/api/memory", { op: "wipe" }).then(saved);
+};
+$("close").onclick = () => window.parent !== window ? parent.postMessage({ t: "closeSettings" }, "*") : window.close();
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("dlg").open && e.target.tagName !== "INPUT") $("close").click(); });
+
+// camera and mic: lists from the browser; the choice is kept in this browser and her window switches straight away
+async function devices() {
+  const ds = await navigator.mediaDevices.enumerateDevices();
+  const fill = (sel, kind, key) => {
+    sel.innerHTML = "";
+    const list = ds.filter(d => d.kind === kind && d.deviceId !== "communications");
+    if (kind === "videoinput") { const o = document.createElement("option"); o.value = ""; o.textContent = "Default camera"; sel.appendChild(o); }
+    list.forEach((d, i) => { const o = document.createElement("option"); o.value = d.deviceId; o.textContent = d.label || (kind === "audioinput" ? "Microphone " : "Camera ") + (i + 1); sel.appendChild(o); });
+    sel.value = localStorage.getItem(key) || (kind === "audioinput" ? "default" : "");
+  };
+  fill($("micSel"), "audioinput", "snoraMic"); fill($("camSel"), "videoinput", "snoraCam");
+}
+$("micSel").onchange = () => { localStorage.setItem("snoraMic", $("micSel").value); parent.postMessage({ t: "mic", id: $("micSel").value }, "*"); saved(); };
+$("camSel").onchange = () => { localStorage.setItem("snoraCam", $("camSel").value); saved(); };
+
+api("/api/settings");
+setInterval(() => { if (D && (D.reloading || Object.values(D.pulls || {}).some(p => p.status !== "done" && !p.status.startsWith("failed")))) api("/api/settings"); }, 1500);
+</script>
+</body>
+</html>

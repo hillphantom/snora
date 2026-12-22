@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+talk/out/
+docker/compose.override.yaml
