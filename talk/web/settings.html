@@ -206,7 +206,7 @@
       </div>
       <div class="row">
         <div class="top"><span class="l">Uncensored brains</span><span class="v" id="adultV"></span></div>
-        <div class="hint">Brains without the usual filters. They can swear and talk about adult topics. Only for adults, and only on cards with 16 GB or more.</div>
+        <div class="hint">Brains without the usual filters. They can swear and talk about adult topics. Only for adults.</div>
         <div style="margin-top:10px" id="adultBox"></div>
       </div>
     </section>
@@ -366,13 +366,10 @@ function render() {
   $("cardV").textContent = D.card.name + " · " + D.card.gb + " GB";
   $("cardH").textContent = D.one_card ? `Her face, voice and brain share this card. About ${D.budget} GB of it is left for her brain.`
                                       : `About ${D.budget} GB of it is free for her brain.`;
-  const big = D.card.gb >= 15.5;
-  $("adultV").textContent = !big ? "Needs a 16 GB card" : s.adult ? "Allowed (you confirmed you're 18+)" : "Off";
+  $("adultV").textContent = s.adult ? "Allowed (you confirmed you're 18+)" : "Off";
   $("adultBox").innerHTML = "";
-  if (big) {
-    const b = document.createElement("button"); b.textContent = s.adult ? "Turn off" : "I'm 18 or older: allow them";
-    b.onclick = () => set({ adult: !s.adult }); $("adultBox").appendChild(b);
-  }
+  const b = document.createElement("button"); b.textContent = s.adult ? "Turn off" : "I'm 18 or older: allow them";
+  b.onclick = () => set({ adult: !s.adult }); $("adultBox").appendChild(b);
 }
 function showCtx(c) {
   const f = ctxFit(c), rec = recommended();
@@ -387,7 +384,7 @@ document.querySelectorAll("nav a").forEach(a => a.onclick = () => {
 });
 function attHint(i) {                                          // Savage on a normal brain: she roasts, but never swears
   $("attH").textContent = ATT[i] === "savage" && !(curBrain && curBrain.uncensored)
-    ? "Your brain is the polite kind: she roasts you, but never swears." + (D.card.gb >= 15.5 ? " Switch to an uncensored brain (Models) for the full Savage." : " The full Savage needs an uncensored brain, on a 16 GB card or bigger.")
+    ? "Your brain is the polite kind: she roasts you, but never swears. Switch to an uncensored brain (Models) for the full Savage."
     : "";
 }
 $("att").oninput = () => { const i = +$("att").value; $("attV").textContent = ATTN[i]; $("attQ").textContent = ATTQ[i]; attHint(i); };

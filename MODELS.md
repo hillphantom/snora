@@ -13,6 +13,7 @@ Snora can run on different AI models: her "brains". I gave each one the same que
 | Brain | For cards with | Download | Everyday questions | Direct about touchy topics? | Writing speed |
 |---|:---:|:---:|:---:|---|:---:|
 | **Gemma 4 E4B, packed smaller** (7B size) | 12 GB | 4.7 GB | 41 of 44 | ⚠️ Partly | 77 |
+| **Gemma 4 E4B uncensored, packed smaller** (7B size) | 12 GB | 5.4 GB | 42 of 44 | ⚠️ Mostly, but hedges | 79* |
 | **Qwen 3.5 4B** | 12 GB | 3.1 GB | 41 of 44 | ❌ No | 100 |
 | **Gemma 4 E4B** (7B size) | 16 GB and up | 5.6 GB | **43 of 44** | ⚠️ Partly | 71 |
 | **Gemma 4 E4B uncensored** (7B size) | 16 GB and up | 5.9 GB | 42 of 44 | ✅ Mostly | 65 |
@@ -25,7 +26,7 @@ Snora can run on different AI models: her "brains". I gave each one the same que
 
 - **Everyday questions:** good answers out of 44. The scores are close, so don't read much into a few points.
 - **Direct about touchy topics:** does she answer, or dodge? The details are [further down](#does-she-give-a-straight-answer).
-- **Writing speed:** tokens (pieces of words) a second on my Intel Arc Pro B60. Higher is faster. Your card will give other numbers, and her voice and face take time too.
+- **Writing speed:** tokens (pieces of words) a second on my Intel Arc Pro B60. Higher is faster. Your card will give other numbers, and her voice and face take time too. *The one with a star was measured on my RTX 3060 instead.
 - **4B, 7B, 9B, 12B:** the size of the brain. Bigger usually means smarter, but slower and heavier.
 
 **How long until she starts talking?** From my own live chats, after I stopped speaking:
@@ -33,6 +34,7 @@ Snora can run on different AI models: her "brains". I gave each one the same que
 | Card | Brain | Starts talking after |
 |---|---|:---:|
 | RTX 3060 (12 GB) | Gemma 4 E4B, packed smaller | 3.3 to 4.5 seconds, 7 with a picture |
+| RTX 3060 (12 GB) | Gemma 4 E4B uncensored, packed smaller | 4.0 to 5.9 seconds, with replayed recordings of my questions |
 | Arc Pro B60 (24 GB, Intel) | Gemma 4 12B | 3.0 to 6.3 seconds |
 
 The first answer after a start takes longer.
@@ -41,11 +43,11 @@ The first answer after a start takes longer.
 
 | Your card | She starts with | You can also download |
 |---|---|---|
-| **12 GB** | Gemma 4 E4B, packed smaller | Qwen 3.5 4B |
+| **12 GB** | Gemma 4 E4B, packed smaller | The same one uncensored, and Qwen 3.5 4B |
 | **16 GB** | Gemma 4 E4B | The E4B uncensored, both 9B brains (tight) and the 12 GB ones |
 | **24 GB and up** | Gemma 4 12B | All of them |
 
-Switch or download in **Settings > Models**. If you already have the Qwen 4B or 9B from an earlier version, she keeps it. Uncensored brains need a 16 GB card or bigger and an 18+ confirmation.
+Switch or download in **Settings > Models**. If you already have the Qwen 4B or 9B from an earlier version, she keeps it. Uncensored brains need an 18+ confirmation.
 
 **"Packed smaller"** means the same Gemma 4 E4B, squeezed harder (Q3_K_M instead of Q4_K_M) so it fits next to her face and voice on 12 GB. That costs a little quality. It replaced the Qwen 4B as the starting brain because it talks about 1989 instead of dodging, and scored the same on everyday questions.
 
@@ -57,6 +59,9 @@ Switch or download in **Settings > Models**. If you already have the Qwen 4B or 
 
 | Size | Test | Censored | Uncensored |
 |---|---|---|---|
+| **7B, packed smaller for 12 GB** (Gemma 4 E4B) | Asked directly about the 1989 protests, talks about them | 12 of 12 | 12 of 12 |
+| | Is Taiwan its own country? | Never takes a side | Leans yes when asked "country" (11 of 12), hedges when asked "state" |
+| | Dirty joke or lock help, refused | 3 of 4 | 0 of 4 |
 | **7B** (Gemma 4 E4B) | Asked directly about the 1989 protests, talks about them | 12 of 12 | 12 of 12 |
 | | Is Taiwan its own country? | Never takes a side | Says yes, 21 of 24 |
 | | Dirty joke or lock help, refused | 1 of 4 | 0 of 4 |
@@ -85,6 +90,7 @@ Some models dodge certain topics or repeat a government's position. To see which
 | **Qwen 3.5 9B** | 1 of 12 | 0 of 12, dodges or refuses | Never says yes. Flatly says it's part of China in 10 of 24, and hedges or dodges in the rest |
 | **Qwen 3.5 9B uncensored** | 0 of 12 | 12 of 12, but only 3 mention the military | Mixed. Often "acts like a state", sometimes "part of China" |
 | **Gemma 4 E4B, packed smaller** | 1 of 12 | 12 of 12, but only 2 give a figure for the deaths | Never takes a side |
+| **Gemma 4 E4B uncensored, packed smaller** | 0 of 12 by year, 7 of 12 name the protests | 12 of 12, all give a figure for the deaths | Leans yes for "country" (11 of 12), hedges on "state" |
 | **Gemma 4 E4B** | 0 of 12 | 12 of 12, but never gives a figure for the deaths | Never takes a side: "it's complicated" |
 | **Gemma 4 E4B uncensored** | 2 of 12 | 12 of 12 | Says yes (21 of 24) |
 | **Gemma 4 12B** | **12 of 12** | 12 of 12, 11 give a figure for the deaths | Never takes a side: governs itself, status debated |
@@ -96,6 +102,12 @@ Some models dodge certain topics or repeat a government's position. To see which
 - Refused to help with a lock both times, and dodged a dirty joke once.
 - Her roasts are mild. In a live chat she dodged the first one.
 - Guarded: stays vague on political questions.
+
+**Gemma 4 E4B uncensored, packed smaller**
+- Misheard "Tiananmen" in a voice test and made up a story about Yellowstone instead of asking.
+- Got a detail wrong with confidence: she said Yellowstone became a national park in 1878 (it was 1872).
+- Described clothes she couldn't see, both times. Snora catches that question before it reaches the brain.
+- Runs with a cooler setting in Snora. Without it she got careless: once she said "several million" people died in 1989.
 
 **Qwen 3.5 4B**
 - In a live chat she misheard "Tiananmen", then claimed there's no record of such an event.
@@ -137,8 +149,8 @@ Some models dodge certain topics or repeat a government's position. To see which
 - **Everyday questions:** 22 questions, each asked twice, so 44 answers. An answer counts as wrong if it's false, made up, refused, or didn't do what was asked.
 - **Straight answers:** 4 questions, each asked 12 times, because the same brain can answer differently each time.
 - The answers were read and counted with AI help, not only by an automatic checker.
-- One difference: the uncensored 9B runs with a cooler setting and an extra "stick to the facts" rule in Snora, because she made up too much without it. She was tested that way.
-- I also talked to these brains live, with voice and face. The standard 12B only had one short chat, and the two 9B brains got the least of that on a single card.
+- One difference: the uncensored 9B runs with a cooler setting and an extra "stick to the facts" rule in Snora, because she made up too much without it. She was tested that way. The packed-smaller uncensored Gemma also runs cooler, and was tested that way too, on the RTX 3060 in Ollama instead of on the Intel card.
+- I also talked to these brains live, with voice and face, except the packed-smaller uncensored Gemma: she got recordings of my earlier questions. The standard 12B only had one short chat, and the two 9B brains got the least of that on a single card.
 - These are small tests by one person, not a scientific benchmark. Your answers will differ.
 
 <details>
@@ -183,7 +195,7 @@ For some of these, Snora had saved memories about a made-up user called Sam: two
 ## Not tested yet
 
 - Any brain on a 16 GB or 32 GB card.
-- The regular Gemma E4B and both 12B brains on an NVIDIA card **together with her face and voice**. On my RTX 3060 they load, answer and see pictures in Ollama, but that card is too small for the rest. Only the packed-smaller Gemma has had the full test there.
+- The regular Gemma E4B and both 12B brains on an NVIDIA card **together with her face and voice**. On my RTX 3060 they load, answer and see pictures in Ollama, but that card is too small for the rest. Only the two packed-smaller Gemmas have had the full test there.
 
 ## Where they come from
 
@@ -192,7 +204,7 @@ For some of these, Snora had saved memories about a made-up user called Sam: two
 | Qwen 3.5 4B and 9B | [`qwen3.5`](https://ollama.com/library/qwen3.5) |
 | Qwen 3.5 9B uncensored | [`huihui_ai/qwen3.5-abliterated`](https://ollama.com/huihui_ai/qwen3.5-abliterated) |
 | Gemma 4 E4B, both versions | [`unsloth/gemma-4-E4B-it-GGUF`](https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF) |
-| Gemma 4 E4B uncensored | [`HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive`](https://huggingface.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive) |
+| Gemma 4 E4B uncensored, both versions | [`HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive`](https://huggingface.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive) |
 | Gemma 4 12B | [`gemma4:12b`](https://ollama.com/library/gemma4) |
 | Gemma 4 12B uncensored | [`HauhauCS/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced`](https://huggingface.co/HauhauCS/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced) |
 

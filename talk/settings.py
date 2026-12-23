@@ -5,7 +5,7 @@ The settings page writes it; the talk loop reads it before every answer, so a ch
   brain     the Ollama model she thinks with ("" = the one she was started with, SNORA_MODEL)
   ctx       her conversation window in tokens (0 = the brain's own default)
   face      face quality: light | full | best ("" = picked from the card: Light under 16 GB, Full under 24 GB, Best above)
-  adult     the person confirmed they're 18 or older (needed for uncensored brains; never on cards under 16 GB)
+  adult     the person confirmed they're 18 or older (needed for uncensored brains)
   auto_memory  saves what they clearly say about themselves without being told (9B and bigger brains only; off by default; not built yet)
   recordings   keeps the last 10 things she heard as sound files (talk/out/heard) to troubleshoot the mic; on by default
 The memory slider lives in profile.json (see memory.py)."""

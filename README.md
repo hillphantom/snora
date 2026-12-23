@@ -190,7 +190,7 @@ Click the gear (or press `,`):
 - **Models:** her brains. Switch between them, download others, or remove ones you don't use. Brains I've tested with Snora are marked.
 - **Camera and mic:** pick your devices, and choose whether she keeps the last 10 things she heard as sound files (`talk/out/heard`). That's for troubleshooting the mic, it's on by default, and the files never leave your computer.
 - **Privacy:** export or forget everything.
-- **General:** your card, the first-meeting setup, and uncensored brains (16 GB+ only, behind an 18+ confirmation).
+- **General:** your card, the first-meeting setup, and uncensored brains (behind an 18+ confirmation).
 
 ## What's next
 

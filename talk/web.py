@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HOST = os.environ.get("SNORA_WEB_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SNORA_WEB_PORT", "47820"))
 MIC_PORT = 47801
-TESTED = {"snora-small", "snora-7b-small", "snora-medium", "snora-medium-uncensored", "snora-7b", "snora-7b-uncensored", "snora-12b", "snora-12b-uncensored",   # brains tried with Snora live (2026-12); the rest show "untested"
+TESTED = {"snora-small", "snora-7b-small", "snora-7b-small-uncensored", "snora-medium", "snora-medium-uncensored", "snora-7b", "snora-7b-uncensored", "snora-12b", "snora-12b-uncensored",   # brains tried with Snora live (2026-12); the rest show "untested"
           "qwen3.5:4b", "qwen3.5:9b", "huihui_ai/qwen3.5-abliterated:9b"}  # (the same brains without her settings)
 # Snora's own brains: listed in Settings even before they're downloaded. "Download" fetches the brain from ollama.com
 # or huggingface.co and sets it up with her settings (= the matching .Modelfile). est4k / per_token: graphics memory in GB, from this PC.
@@ -25,6 +25,8 @@ CATALOG = [
      "est4k": 3.5, "per_token": 4.07e-5, "ctx": 4096, "uncensored": False},
     {"name": "snora-7b-small", "from": "hf.co/unsloth/gemma-4-E4B-it-GGUF:Q3_K_M", "label": "Gemma 4 E4B, packed smaller (7B size) · her brain for 12 GB cards", "params": 7.5, "gb": 4.7,
      "est4k": 3.8, "per_token": 4.6e-5, "ctx": 4096, "uncensored": False, "penalty": 0},
+    {"name": "snora-7b-small-uncensored", "from": "hf.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive:Q3_K_M", "label": "Gemma 4 E4B uncensored, packed smaller (7B size) · for 12 GB cards", "params": 7.5, "gb": 5.4,
+     "est4k": 3.9, "per_token": 4.6e-5, "ctx": 4096, "uncensored": True, "penalty": 0},
     {"name": "snora-7b", "from": "hf.co/unsloth/gemma-4-E4B-it-GGUF:Q4_K_M", "label": "Gemma 4 E4B (7B size) · for 16 GB cards and up", "params": 7.5, "gb": 5.6,
      "est4k": 6.0, "per_token": 2.0e-5, "ctx": 8192, "uncensored": False, "penalty": 0},
     {"name": "snora-7b-uncensored", "from": "hf.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive:Q4_K_M", "label": "Gemma 4 E4B uncensored (7B size) · for 16 GB cards and up", "params": 7.5, "gb": 5.9,
@@ -154,8 +156,7 @@ class Web:
                 if mine and (not now or now["size_vram"] < 0.7 * m["size"]):   # hers: measured, where Ollama has no number or one that's far too low
                     est = {c: round(mine["est4k"] + (c - 4096) * mine["per_token"], 1) for c in settings.CTX_STOPS}
                 unc, big = settings.uncensored(m["name"]), sh["params"] >= 8e9
-                why = ("Uncensored brains need a 16 GB card or bigger" if unc and card["gb"] < 15.5 else
-                       "Too big for this card" if est[4096] > budget else "")
+                why = "Too big for this card" if est[4096] > budget else ""
                 brains.append({"name": m["name"], "installed": True, "label": next((c["label"] for c in CATALOG if c["name"] == m["name"].split(":")[0]), ""), "tested": m["name"].split(":")[0] in TESTED or m["name"] in TESTED, "gb": round(m["size"] / 2**30, 1), "params": round(sh["params"] / 1e9, 1),
                                "vision": sh["vision"], "uncensored": unc, "big": big, "est": est, "blocked": why,
                                "current": m["name"].split(":")[0] == current.split(":")[0] or m["name"] == current,
@@ -164,8 +165,7 @@ class Web:
             for c in CATALOG:                                                  # hers, not downloaded yet
                 if c["name"] in have: continue
                 est = {k: round(c["est4k"] + (k - 4096) * c["per_token"], 1) for k in settings.CTX_STOPS}
-                why = ("Uncensored brains need a 16 GB card or bigger" if c["uncensored"] and card["gb"] < 15.5 else
-                       "Too big for this card" if est[4096] > budget else "")
+                why = "Too big for this card" if est[4096] > budget else ""
                 brains.append({"name": c["name"], "label": c["label"], "tested": True, "installed": False, "gb": c["gb"],
                                "params": c["params"], "vision": True, "uncensored": c["uncensored"], "big": c["params"] >= 8,
                                "est": est, "blocked": why, "current": False, "loaded": False, "ctx_now": None})
