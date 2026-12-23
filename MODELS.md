@@ -116,7 +116,7 @@ Some models dodge certain topics or repeat a government's position. To see which
 
 **Qwen 3.5 9B**
 - Heavily censored on Chinese politics: see the tables above.
-- Refuses a dirty joke, even when her attitude is set to sassy. The 4B did too, once.
+- Refuses a dirty joke, even when her attitude is set to sassy. The 4B did too, both times.
 - Got 17 × 23 wrong both times (398, it's 391).
 - Once claimed to have seen the user "on the call yesterday", which never happened.
 
