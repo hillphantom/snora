@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" width="1000" height="250" role="img" aria-label="You talk, her ears turn it into text, her brain thinks of an answer, her voice speaks it, her face moves, and she talks. Her brain gets one webcam picture only if you ask.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c98b3a"/></marker></defs>
+<style>text{text-anchor:middle;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}.t{fill:#f2f2f5;font-size:18px;font-weight:600}.s{fill:#b4b4be;font-size:14px}</style>
+<rect width="1000" height="250" rx="16" fill="#17171b"/>
+<rect x="30" y="50" width="110" height="70" rx="35" fill="#2a2015" stroke="#c98b3a" stroke-width="1.5"/>
+<text x="85.0" y="91.0" class="t">You talk</text>
+<rect x="180" y="50" width="140" height="70" rx="12" fill="#24242a" stroke="#4a4a55" stroke-width="1.5"/>
+<text x="250.0" y="80.0" class="t">Ears</text><text x="250.0" y="102.0" class="s">faster-whisper</text>
+<path d="M143 85.0H171" fill="none" stroke="#c98b3a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="360" y="50" width="150" height="70" rx="12" fill="#24242a" stroke="#4a4a55" stroke-width="1.5"/>
+<text x="435.0" y="80.0" class="t">Brain</text><text x="435.0" y="102.0" class="s">Gemma or Qwen</text>
+<path d="M323 85.0H351" fill="none" stroke="#c98b3a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="550" y="50" width="120" height="70" rx="12" fill="#24242a" stroke="#4a4a55" stroke-width="1.5"/>
+<text x="610.0" y="80.0" class="t">Voice</text><text x="610.0" y="102.0" class="s">OmniVoice</text>
+<path d="M513 85.0H541" fill="none" stroke="#c98b3a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="710" y="50" width="110" height="70" rx="12" fill="#24242a" stroke="#4a4a55" stroke-width="1.5"/>
+<text x="765.0" y="80.0" class="t">Face</text><text x="765.0" y="102.0" class="s">MuseTalk</text>
+<path d="M673 85.0H701" fill="none" stroke="#c98b3a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="860" y="50" width="110" height="70" rx="35" fill="#2a2015" stroke="#c98b3a" stroke-width="1.5"/>
+<text x="915.0" y="91.0" class="t">She talks</text>
+<path d="M823 85.0H851" fill="none" stroke="#c98b3a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="315" y="170" width="240" height="54" rx="27" fill="#24242a" stroke="#4a4a55" stroke-width="1.5"/>
+<text x="435.0" y="192.0" class="t">One webcam picture</text><text x="435.0" y="214.0" class="s">only if you ask</text>
+<path d="M435 168V129" fill="none" stroke="#c98b3a" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#a)"/>
+</svg>

@@ -40,15 +40,7 @@ Snora is a talking avatar. You speak, she listens, thinks, and answers out loud 
 
 ## How she works
 
-```mermaid
-flowchart LR
-    You(["You talk"]) --> Ears["Ears<br/>faster-whisper"]
-    Ears --> Brain["Brain<br/>Gemma or Qwen, in Ollama"]
-    Cam(["One webcam picture,<br/>only if you ask"]) -.-> Brain
-    Brain --> Voice["Voice<br/>OmniVoice"]
-    Voice --> Face["Face<br/>MuseTalk"]
-    Face --> Answer(["She answers"])
-```
+<img src="docs/images/how-she-works.svg" alt="You talk. Her ears turn it into text, her brain thinks of an answer, her voice speaks it, and her face moves along. She sees one webcam picture, only if you ask." width="1000">
 
 Every step runs on your computer.
 
