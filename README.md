@@ -21,7 +21,7 @@
 
 Snora is a talking avatar. You speak, she listens, thinks, and answers out loud with a lip-synced face, like a video call. Her brain, ears, voice and face all run on your own computer. Nothing you say or show her leaves it: no cloud, no account, no subscription.
 
-- **Talks with you:** just speak, and interrupt her whenever you like.
+- **Talks with you:** just speak. To cut in while she's talking, say **"Hold on"** and she stops.
 - **Sees when you ask:** say "take a look" and she takes one picture with your webcam. The camera is off the rest of the time.
 - **Remembers what you tell her to**, and forgets it when you say so.
 - **Has an attitude you choose**, from gentle to savage.
@@ -170,7 +170,8 @@ The first time you talk, she says hi and asks you a few quick questions: what to
 
 ## Talking with her
 
-- **Just talk.** She answers out loud. You can interrupt her mid-sentence.
+- **Just talk.** She answers out loud.
+- **To interrupt her, say "Hold on".** She stops mid-sentence and waits for you. "Hang on", "wait", "stop" and "pause" work too. Just talking over her doesn't stop her: she listens for those words. You can also press STOP in her window, or `S`.
 - **"Take a look"**: she takes one picture with your webcam and tells you what she sees. The camera is off the rest of the time.
 - **Memory:** she only remembers what you tell her to:
   - "Remember that..." / "Call me..."
